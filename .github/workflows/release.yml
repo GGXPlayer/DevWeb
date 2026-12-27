@@ -47,13 +47,24 @@ jobs:
           path: ${{ matrix.artifact }}
           if-no-files-found: error
   release:
+    # Publish every platform that built successfully, even if another platform was cancelled or failed.
+    if: always()
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: dev-web-*
           path: release-files
           merge-multiple: true
+      - name: Check that at least one platform produced downloads
+        shell: bash
+        run: |
+          if ! find release-files -type f -print -quit | grep -q .; then
+            echo "No desktop installers were produced by any platform."
+            exit 1
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           files: release-files/*
+          fail_on_unmatched_files: true
