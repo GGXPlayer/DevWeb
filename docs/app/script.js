@@ -111,6 +111,7 @@ function saveProject() { alert("Saving is available in the Dev Web desktop app."
 
 function renderProjects() {
     const container = document.getElementById("projects");
+    if (!container) { renderRunnerProjects(); return; }
     container.innerHTML = "";
     if (!savedProjects.length) container.textContent = "No saved projects.";
 
