@@ -25,4 +25,461 @@ const keywords = {
     XML:["xml","DOCTYPE"], YAML:["true","false","null"], Markdown:["#","##","###","**","-","[link]"]
 };
 
-// The web build intentionally does not persist projects.\nlet savedProjects = [];
+// The web build intentionally does not persist projects.
+let savedProjects = [];
+
+let currentLanguage = "Experiment";
+let openTabs = [];
+let currentTab = "home";
+let websiteCounter = 0;
+const websiteTabs = {};
+const editor = document.getElementById("code");
+const suggestionBox = document.getElementById("suggestions");
+let matches = [];
+let selected = 0;
+
+// Navigation and tab management
+function goHome() { showPage("home"); }
+
+function openTool(tool) {
+    if (!openTabs.includes(tool)) openTabs.push(tool);
+    showPage(tool);
+}
+
+function showPage(page) {
+    const target = document.getElementById(page);
+    if (!target) return;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    target.classList.add("active");
+    currentTab = page;
+
+    const isTool = ["editor","debugger","runner"].includes(page);
+    document.getElementById("languageBar").classList.toggle("hidden", !isTool);
+    document.getElementById("languageSelect").value = currentLanguage;
+    document.getElementById("languageInfo").textContent = languageDescriptions[currentLanguage] || "";
+    renderTabs();
+    if (page === "releases") loadReleases();
+}
+
+function renderTabs() {
+    const container = document.getElementById("tabs");
+    container.innerHTML = "";
+    [...openTabs, ...Object.keys(websiteTabs)].forEach(tab => {
+        const div = document.createElement("div");
+        div.className = "tab" + (currentTab === tab ? " active" : "");
+        const name = document.createElement("span");
+        name.textContent = websiteTabs[tab] ? websiteTabs[tab].name :
+            tab === "editor" ? "Script Editor" : tab === "debugger" ? "Debugger" : tab === "runner" ? "Runner" : "Releases";
+        const close = document.createElement("span");
+        close.className = "tab-close";
+        close.textContent = "×";
+        close.title = "Close tab";
+        close.onclick = event => { event.stopPropagation(); closeTab(tab); };
+        div.onclick = () => showPage(tab);
+        div.append(name, close);
+        container.appendChild(div);
+    });
+}
+
+function closeTab(tab) {
+    if (websiteTabs[tab]) {
+        const page = document.getElementById(tab);
+        if (page) {
+            const view = page.querySelector("webview");
+            if (view) { try { view.src = "about:blank"; } catch {} }
+            page.remove();
+        }
+        delete websiteTabs[tab];
+    }
+    openTabs = openTabs.filter(t => t !== tab);
+    if (currentTab === tab) goHome();
+    else renderTabs();
+}
+
+// Shared language selector
+function changeLanguage(language) {
+    if (!languages.includes(language)) return;
+    currentLanguage = language;
+    document.getElementById("languageInfo").textContent = languageDescriptions[language];
+    suggestionBox.innerHTML = "";
+}
+
+// Project storage
+function saveStorage() { /* Saving is disabled in the web build. */ }
+
+function saveProject() { alert("Saving is available in the Dev Web desktop app."); }
+
+function renderProjects() {
+    const container = document.getElementById("projects");
+    container.innerHTML = "";
+    if (!savedProjects.length) container.textContent = "No saved projects.";
+
+    savedProjects.forEach(project => {
+        const row = document.createElement("div");
+        row.className = "project";
+        const label = document.createElement("span");
+        label.textContent = `📄 ${project.name} (${project.language || "Experiment"})`;
+        const open = document.createElement("button");
+        open.textContent = "Open";
+        open.onclick = () => loadProject(project.id);
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "danger";
+        remove.onclick = () => deleteProject(project.id);
+        row.append(label, open, remove);
+        container.appendChild(row);
+    });
+    renderRunnerProjects();
+}
+
+function loadProject() { alert("Saved projects are available in the desktop app."); }
+
+function deleteProject() { alert("Project management is available in the desktop app."); }
+
+// Editor autocomplete
+function updateSuggestions() {
+    const pos = editor.selectionStart;
+    const word = editor.value.slice(0, pos).match(/[a-zA-Z_]+$/)?.[0] || "";
+    suggestionBox.innerHTML = "";
+    matches = [];
+    selected = 0;
+    if (!word) return;
+
+    matches = (keywords[currentLanguage] || []).filter(k =>
+        k.toLowerCase().startsWith(word.toLowerCase()) && k !== word
+    );
+    matches.slice(0, 7).forEach(item => {
+        const option = document.createElement("div");
+        option.className = "suggestion";
+        option.textContent = item;
+        option.onclick = () => complete(item);
+        suggestionBox.appendChild(option);
+    });
+    highlightSuggestion();
+}
+
+function highlightSuggestion() {
+    [...suggestionBox.children].forEach((el, i) => el.classList.toggle("selected", i === selected));
+}
+
+function complete(word) {
+    const pos = editor.selectionStart;
+    const before = editor.value.slice(0, pos);
+    const after = editor.value.slice(editor.selectionEnd);
+    const prefix = before.replace(/[a-zA-Z_]+$/, "");
+    editor.value = prefix + word + after;
+    const newPos = prefix.length + word.length;
+    editor.focus();
+    editor.setSelectionRange(newPos, newPos);
+    suggestionBox.innerHTML = "";
+}
+
+editor.addEventListener("input", updateSuggestions);
+editor.addEventListener("keydown", event => {
+    if (event.key === "Tab") {
+        event.preventDefault();
+        if (matches.length) complete(matches[selected]);
+        else editor.setRangeText("    ", editor.selectionStart, editor.selectionEnd, "end");
+    }
+    if (event.key === "ArrowDown" && matches.length) {
+        event.preventDefault(); selected = (selected + 1) % Math.min(matches.length, 7); highlightSuggestion();
+    }
+    if (event.key === "ArrowUp" && matches.length) {
+        event.preventDefault(); selected = (selected - 1 + Math.min(matches.length, 7)) % Math.min(matches.length, 7); highlightSuggestion();
+    }
+    if (event.key === "Escape") suggestionBox.innerHTML = "";
+    if (event.key === "Enter" && event.ctrlKey) { event.preventDefault(); runScript(); }
+});
+
+// Built-in Experiment language execution only
+function executeCode(code, language) {
+    if (language !== "Experiment") {
+        return `The built-in runner currently supports Experiment only.\n\nSelected language: ${language}\n\nEditing and basic analysis are available. Running other languages requires their runtimes to be installed and configured.`;
+    }
+    const results = [];
+    for (const [index, raw] of code.split("\n").entries()) {
+        const line = raw.trim();
+        if (!line || line.startsWith("//")) continue;
+        if (line === "help") results.push("Commands: print, echo, time, about, clear");
+        else if (line === "clear") results.length = 0;
+        else if (line === "time") results.push(new Date().toLocaleTimeString());
+        else if (line === "about") results.push("Dev Web");
+        else if (line.startsWith("print(")) {
+            const match = line.match(/^print\((.*)\)$/);
+            if (!match) throw new Error(`Line ${index + 1}: Invalid print command.`);
+            results.push(match[1].replace(/^["']|["']$/g, ""));
+        } else if (line.startsWith("echo ")) results.push(line.slice(5));
+        else throw new Error(`Line ${index + 1}: Unknown command: ${line}`);
+    }
+    return results.join("\n") || "Script finished.";
+}
+
+function runScript() {
+    try { document.getElementById("output").textContent = executeCode(editor.value, currentLanguage); }
+    catch (error) { document.getElementById("output").textContent = "ERROR: " + error.message; }
+}
+
+// Debugger
+function debugScript() {
+    const code = document.getElementById("debugCode").value;
+    const lines = code.split("\n");
+    const issues = [];
+    const addError = (line, message, fix) => issues.push({line,message,fix});
+
+    if (currentLanguage === "Experiment") {
+        lines.forEach((raw, i) => {
+            const line = raw.trim();
+            if (!line || line.startsWith("//")) return;
+            if (line.startsWith("print(") && !/^print\((.*)\)$/.test(line))
+                addError(i+1, "Invalid print command.", 'Check parentheses. Example: print("Hello")');
+            else if (line.startsWith("print") && !line.startsWith("print("))
+                addError(i+1, "Incorrect print syntax.", 'Use print("Hello").');
+            else if (line.startsWith("echo") && !line.startsWith("echo "))
+                addError(i+1, "Missing space after echo.", "Use echo Hello.");
+            else if (!["help","clear","time","about"].includes(line) && !line.startsWith("print(") && !line.startsWith("echo "))
+                addError(i+1, "Unknown command.", "Check the command name or type help.");
+        });
+    } else if (["JavaScript","TypeScript","Java","C++","C#","Python","Lua","CSS"].includes(currentLanguage)) {
+        checkBrackets(code, addError);
+        if (currentLanguage === "Python") lines.forEach((line,i) => {
+            const clean = line.trim();
+            if (/^(def|class|if|elif|else|for|while|try|except|with)\b/.test(clean) && !clean.endsWith(":"))
+                addError(i+1, "Possible missing colon.", "Python block statements normally end with :");
+        });
+        if (currentLanguage === "Lua") lines.forEach((line,i) => {
+            if (/^local\s*$/.test(line.trim())) addError(i+1, "Incomplete local declaration.", "Add a variable name after local.");
+        });
+        if (currentLanguage === "CSS") lines.forEach((line,i) => {
+            const clean = line.trim();
+            if (clean.includes(":") && !/[;{}]$/.test(clean)) addError(i+1, "Possible missing semicolon.", "CSS declarations normally end with ;");
+        });
+    } else if (["HTML","XML"].includes(currentLanguage)) {
+        const stack = [];
+        const voidTags = ["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"];
+        lines.forEach((line,i) => {
+            [...line.matchAll(/<\/?([a-zA-Z][\w-]*)\b[^>]*>/g)].forEach(tag => {
+                const full = tag[0], name = tag[1].toLowerCase();
+                if (full.startsWith("</")) {
+                    if (stack.length && stack[stack.length-1].name === name) stack.pop();
+                    else addError(i+1, "Unexpected closing tag: " + name, "Check that your tags are correctly nested.");
+                } else if (!full.endsWith("/>") && !voidTags.includes(name)) stack.push({name,line:i+1});
+            });
+        });
+        stack.forEach(tag => addError(tag.line, "Unclosed HTML tag: " + tag.name, `Add a closing </${tag.name}> tag.`));
+    } else if (currentLanguage === "JSON") {
+        try { JSON.parse(code); }
+        catch (error) { addError(getJsonErrorLine(error.message, code), error.message, "Check commas, quotation marks, brackets and property names."); }
+    } else {
+        addError(1, "No dedicated analyzer for " + currentLanguage + " yet.", "A language-specific analyzer can be added later.");
+    }
+    showDebugResults(issues);
+}
+
+function checkBrackets(code, addError) {
+    const stack = [], pairs = {")":"(", "}":"{", "]":"["};
+    let quote = null, line = 1, comment = false;
+    for (let i=0; i<code.length; i++) {
+        const ch = code[i], next = code[i+1];
+        if (ch === "\n") { line++; comment = false; continue; }
+        if (comment) continue;
+        if (!quote && ch === "/" && next === "/") { comment = true; i++; continue; }
+        if (quote) { if (ch === quote && code[i-1] !== "\\") quote = null; continue; }
+        if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+        if ("({[".includes(ch)) stack.push({char:ch,line});
+        else if (")]}" .includes(ch)) {
+            if (!stack.length || stack[stack.length-1].char !== pairs[ch])
+                addError(line, "Unexpected closing bracket: " + ch, "Check the matching opening bracket.");
+            else stack.pop();
+        }
+    }
+    stack.forEach(item => addError(item.line, "Missing closing bracket for " + item.char, "Add the matching closing bracket."));
+    if (quote) addError(line, "Unclosed string.", "Add the missing closing quotation mark.");
+}
+
+function getJsonErrorLine(message, code) {
+    const match = message.match(/position\s+(\d+)/i);
+    return match ? code.slice(0, Number(match[1])).split("\n").length : 1;
+}
+
+function showDebugResults(issues) {
+    const container = document.getElementById("debugResults");
+    container.innerHTML = "";
+    if (!issues.length) {
+        const success = document.createElement("div");
+        success.className = "project";
+        success.textContent = "✅ No obvious problems detected.";
+        container.appendChild(success);
+        return;
+    }
+    issues.forEach(problem => {
+        const div = document.createElement("div");
+        div.className = "error";
+        const title = document.createElement("b");
+        title.textContent = "⚠ Line " + problem.line;
+        const message = document.createElement("p");
+        message.textContent = problem.message;
+        const fix = document.createElement("p");
+        fix.textContent = "💡 Suggested fix: " + problem.fix;
+        div.append(title,message,fix);
+        container.appendChild(div);
+    });
+}
+
+function copyEditorToDebugger() {
+    document.getElementById("debugCode").value = editor.value;
+}
+function sendDebuggerCodeToEditor() {
+    editor.value = document.getElementById("debugCode").value;
+    document.getElementById("filename").value = "Debugged Script";
+    openTool("editor");
+}
+
+// Runner
+function renderRunnerProjects() {
+    const container = document.getElementById("runnerProjects");
+    container.innerHTML = "";
+    if (!savedProjects.length) { container.textContent = "No saved scripts."; return; }
+    savedProjects.forEach(project => {
+        const row = document.createElement("div");
+        row.className = "project";
+        const label = document.createElement("span");
+        label.textContent = `${project.name} (${project.language || "Experiment"})`;
+        const run = document.createElement("button");
+        run.textContent = "▶ Run";
+        run.onclick = () => {
+            try {
+                document.getElementById("runnerOutput").textContent =
+                    executeCode(project.code || "", project.language || "Experiment");
+            } catch (error) {
+                document.getElementById("runnerOutput").textContent = "ERROR: " + error.message;
+            }
+        };
+        row.append(label,run);
+        container.appendChild(row);
+    });
+}
+
+// Web version browser: external sites open in separate browser tabs.
+function openWebsiteFromHome() { alert("The built-in browser is available in the Dev Web desktop app."); }
+function openWebsite() { alert("The built-in browser is available in the Dev Web desktop app."); }
+
+// Load published releases from the public GitHub API.
+let releasesLoaded = false;
+async function loadReleases() {
+    if (releasesLoaded) return;
+    const latest = document.getElementById("latestRelease");
+    const list = document.getElementById("releaseList");
+    try {
+        const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases");
+        if (!response.ok) throw new Error("GitHub returned " + response.status);
+        const releases = await response.json();
+        latest.innerHTML = "";
+        list.innerHTML = "";
+        if (!releases.length) {
+            latest.textContent = "No published releases yet. The first desktop release will appear here after it is published.";
+            list.textContent = "No releases published yet.";
+            releasesLoaded = true;
+            return;
+        }
+        const newest = releases[0];
+        const title = document.createElement("h3");
+        title.textContent = newest.name || newest.tag_name;
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = "Published " + new Date(newest.published_at).toLocaleDateString();
+        const notes = document.createElement("p");
+        notes.textContent = newest.body || "No release notes were added.";
+        const link = document.createElement("a");
+        link.href = newest.html_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = "View latest release and downloads";
+        latest.append(title, date, notes, link);
+        releases.forEach(release => {
+            const card = document.createElement("div");
+            card.className = "release-item";
+            const heading = document.createElement("h3");
+            heading.textContent = release.name || release.tag_name;
+            const info = document.createElement("p");
+            info.className = "muted";
+            info.textContent = release.tag_name + " · " + new Date(release.published_at).toLocaleDateString();
+            const body = document.createElement("p");
+            body.textContent = (release.body || "No release notes.").slice(0, 700);
+            const downloads = document.createElement("div");
+            downloads.className = "release-downloads";
+            (release.assets || []).forEach(asset => {
+                const a = document.createElement("a");
+                a.href = asset.browser_download_url; a.target = "_blank"; a.rel = "noopener noreferrer";
+                const file = asset.name.toLowerCase();
+                let platform = "Check compatibility";
+                let description = "Desktop download. Check the file type and your operating system before installing.";
+                if (file.includes("windows") || file.endsWith(".exe")) {
+                    platform = "Windows PC";
+                    description = file.includes("portable") ? "Portable Windows app — no standard installer." : "Windows installer (.exe) — for Windows 10/11 PCs.";
+                } else if (file.includes("macos") || file.endsWith(".dmg")) {
+                    platform = "Mac";
+                    description = "macOS disk image (.dmg) — for Apple Mac computers.";
+                } else if (file.includes("linux") || file.endsWith(".appimage") || file.endsWith(".deb")) {
+                    platform = "Linux PC";
+                    description = file.endsWith(".deb") ? "Linux Debian/Ubuntu package (.deb)." : "Linux AppImage — for compatible Linux desktop systems.";
+                }
+                const label = document.createElement("strong");
+                label.textContent = platform + " — " + asset.name;
+                const detail = document.createElement("p");
+                detail.className = "muted";
+                detail.textContent = description + " (" + (asset.size / 1048576).toFixed(1) + " MB)";
+                a.appendChild(label);
+                downloads.append(a);
+                downloads.appendChild(detail);
+            });
+            const details = document.createElement("a");
+            details.href = release.html_url; details.target = "_blank"; details.rel = "noopener noreferrer";
+            details.textContent = "Release details";
+            card.append(heading, info, body, downloads, details);
+            list.appendChild(card);
+        });
+        releasesLoaded = true;
+    } catch (error) {
+        latest.textContent = "Could not load releases. Open GitHub Releases to check manually.";
+        list.textContent = error.message;
+    }
+}
+
+
+function generateJavaPack() {
+  const format = Math.max(1, Number(document.getElementById("packFormat").value) || 1);
+  document.getElementById("mcOutput").value = JSON.stringify({pack:{pack_format:format,description:"My Minecraft Resource Pack"}},null,2);
+}
+function generateBedrockManifest() {
+  const name = document.getElementById("addonName").value.trim() || "My Add-on";
+  const version = (document.getElementById("addonVersion").value.trim() || "1.0.0").split(".").map(n=>Math.max(0,Number(n)||0));
+  while(version.length<3) version.push(0);
+  const type = document.getElementById("addonType").value;
+  const manifest = {format_version:2,header:{name,description:name+" created with Dev Web",uuid:crypto.randomUUID(),version:version.slice(0,3),min_engine_version:[1,20,0]},modules:[{type,uuid:crypto.randomUUID(),version:version.slice(0,3)}]};
+  document.getElementById("mcOutput").value=JSON.stringify(manifest,null,2);
+}
+async function copyMcOutput() {
+  const value=document.getElementById("mcOutput").value;
+  if(!value) return;
+  try { await navigator.clipboard.writeText(value); alert("Generated file copied."); }
+  catch { alert("Clipboard access is unavailable. Select and copy the text manually."); }
+}
+function sendMcOutputToEditor() {
+  const output=document.getElementById("mcOutput").value;
+  if(!output) return;
+  editor.value=output;
+  document.getElementById("filename").value="Minecraft metadata";
+  openTool("editor");
+}
+function setupTooltips() {
+  document.querySelectorAll("button, .card, .logo, #addTab").forEach(el=>{
+    if(!el.dataset.tooltip){
+      const label=(el.getAttribute("aria-label")||el.innerText||el.title||"").trim().replace(/\s+/g," ");
+      if(label) el.dataset.tooltip=label.length>90?label.slice(0,87)+"…":label;
+    }
+  });
+}
+
+// Start up
+renderProjects();
+renderTabs();
+showPage("home");
+setupTooltips();
