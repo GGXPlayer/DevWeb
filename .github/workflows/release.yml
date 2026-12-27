@@ -1,0 +1,46 @@
+name: Build desktop installers
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            artifact: "dist/*.exe"
+          - os: macos-latest
+            platform: mac
+            artifact: "dist/*.dmg"
+          - os: ubuntu-latest
+            platform: linux
+            artifact: "dist/*"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx --yes electron-builder@26 --${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev-web-${{ matrix.platform }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
