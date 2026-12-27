@@ -11,6 +11,7 @@
     <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark">⚗</span> Dev Web</div>
     <div id="tabs"></div>
     <button id="addTab" onclick="goHome()" title="Home">+</button>
+    <button id="settingsButton" onclick="openTool('settings')" title="Settings" aria-label="Open settings">⚙</button>
 </header>
 
 <div id="languageBar" class="hidden">
@@ -124,6 +125,25 @@
     <div class="panel tool-card"><h2>⌨ Minecraft /give builder</h2><p class="muted">Build a simple Java Edition give command.</p><label for="giveItem">Item ID</label><input id="giveItem" class="tool-field" value="minecraft:diamond"><label for="giveCount">Amount (1–64)</label><input id="giveCount" class="tool-field" type="number" min="1" max="64" value="1"><label for="giveTarget">Target</label><select id="giveTarget" class="tool-field"><option value="@p">@p — nearest player</option><option value="@s">@s — yourself</option><option value="@a">@a — all players</option></select><button onclick="buildGiveCommand()">Build command</button><div id="giveOutput" class="tool-output">Your command will appear here.</div><button class="secondary" onclick="copyToolText('giveOutput')">Copy command</button><p class="muted">For Java Edition. Check item names and command syntax for your game version.</p></div>
     <div class="panel tool-card"><h2>🎨 Hex colour helper</h2><p class="muted">Convert a hex colour into RGB values for UI and pack projects.</p><label for="hexColor">Hex colour</label><input id="hexColor" class="tool-field" value="#5865F2" maxlength="7"><div id="colorPreview" class="color-preview"></div><div id="colorOutput" class="tool-output">RGB values will appear here.</div><button onclick="convertHexColor()">Convert colour</button></div>
     <div class="panel tool-card"><h2>📦 Pack folder planner</h2><p class="muted">Create a starter folder layout for a Java resource pack.</p><label for="packNamespace">Namespace</label><input id="packNamespace" class="tool-field" value="my_pack"><button onclick="makePackTree()">Create folder layout</button><div id="packTree" class="tool-output">Your folder layout will appear here.</div><button class="secondary" onclick="copyToolText('packTree')">Copy layout</button></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="settings-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Make Dev Web feel right for your workspace.</p></div><div class="settings-icon">⚙</div></div>
+  <div class="panel settings-panel"><h2>Appearance</h2><p class="muted">Choose how Dev Web looks.</p>
+    <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option></select>
+    <label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful button tooltips</label>
+  </div>
+  <div class="panel settings-panel"><h2>Editor</h2>
+    <label for="fontSizeSetting">Editor font size</label><select id="fontSizeSetting" class="settings-control" onchange="updateSetting('fontSize',Number(this.value))"><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option></select>
+    <label for="tabSizeSetting">Indent size</label><select id="tabSizeSetting" class="settings-control" onchange="updateSetting('tabSize',Number(this.value))"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select>
+    <label class="setting-check"><input id="wordWrapSetting" type="checkbox" onchange="updateSetting('wordWrap',this.checked)"> Wrap long lines in the editor</label>
+    <label class="setting-check"><input id="autocompleteSetting" type="checkbox" onchange="updateSetting('autocomplete',this.checked)"> Enable code suggestions</label>
+  </div>
+  <div class="panel settings-panel"><h2>General</h2>
+    <label class="setting-check"><input id="confirmDeleteSetting" type="checkbox" onchange="updateSetting('confirmDelete',this.checked)"> Ask before deleting a saved project</label>
+    <p class="muted">Settings are saved on this device and do not change the online website.</p>
+    <button class="secondary" onclick="resetSettings()">Restore default settings</button>
   </div>
 </section>
 <section id="about" class="page">
