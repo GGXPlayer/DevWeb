@@ -34,7 +34,7 @@
     <div class="panel">
         <h2>Create something</h2>
         <div class="cards">
-            <div class="card" onclick="openTool('editor')"><h2>💻 Script Editor</h2><p class="muted">Write and save code.</p></div>
+            <div class="card" onclick="openTool('editor')"><h2>💻 Script Editor</h2><p class="muted">Write and test code in the browser.</p></div>
             <div class="card" onclick="openTool('debugger')"><h2>🐛 Debugger</h2><p class="muted">Check code for common errors.</p></div>
             <div class="card" onclick="openTool('runner')"><h2>▶ Script Runner</h2><p class="muted">Run supported scripts.</p></div>
         </div>
@@ -46,20 +46,7 @@
         <button onclick="openTool('releases')">View releases</button>
     </div>
 
-    <div class="panel">
-        <h2>Websites</h2>
-        <p class="muted">In the web version, websites open in a new browser tab.</p>
-        <div class="cards">
-            <div class="card webcard" onclick="openWebsite('Google','https://www.google.com')"><img src="https://www.google.com/favicon.ico" alt=""><div><b>Google</b><p class="muted">Search the web.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('YouTube','https://www.youtube.com')"><img src="https://www.youtube.com/s/desktop/favicon.ico" alt=""><div><b>YouTube</b><p class="muted">Watch videos.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('Wikipedia','https://www.wikipedia.org')"><img src="https://www.wikipedia.org/favicon.ico" alt=""><div><b>Wikipedia</b><p class="muted">Explore information.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('GitHub','https://github.com')"><img src="https://github.com/favicon.ico" alt=""><div><b>GitHub</b><p class="muted">Explore code projects.</p></div></div>
-        </div>
-        <div class="browser-open-row">
-            <input id="homeUrl" placeholder="Enter a website address, e.g. https://example.com">
-            <button onclick="openWebsiteFromHome()">Open website</button>
-        </div>
-    </div>
+    <div class="panel"><h2>Web build limitations</h2><p class="muted">The browser version is designed for quick testing. Saving projects and the built-in website browser are available only in the desktop app.</p><p><a href="https://github.com/GGXPlayer/DevWeb/releases">Get the desktop version</a> to save your work and browse websites inside Dev Web.</p></div>
 
     <div class="panel"><h2>Developer resources</h2><p class="muted">Tools and information for creating Minecraft mods, resource packs and add-ons.</p><div class="button-row"><button data-tooltip="Open practical Minecraft development utilities" onclick="openTool('minecraft')">⛏ Minecraft tools</button><button class="secondary" data-tooltip="View project information, links and build details" onclick="openTool('about')">ℹ About Dev Web</button></div></div>
 </section>
@@ -83,7 +70,7 @@
             <button onclick="runScript()">▶ Run</button>
             <button class="secondary" onclick="copyEditorToDebugger();openTool('debugger')">🐛 Debug</button>
         </div>
-        <textarea id="code" spellcheck="false" placeholder="Start writing code..."></textarea>
+        <textarea id="code" spellcheck="false" placeholder="Start writing code... (copy it before leaving; the web build does not save)"></textarea>
         <div id="suggestions"></div>
         <p class="muted">Web build: projects are not saved. Copy your code before leaving this page. TAB: Autocomplete or indent | CTRL+ENTER: Run</p>
     </div>
