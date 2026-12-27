@@ -28,6 +28,19 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx --yes electron-builder@26 --${{ matrix.platform }} --publish never
+      - name: Label downloads by operating system
+        shell: bash
+        run: |
+          case "${{ matrix.platform }}" in
+            win) platform="Windows" ;;
+            mac) platform="macOS" ;;
+            linux) platform="Linux" ;;
+          esac
+          for file in dist/*; do
+            [ -f "$file" ] || continue
+            filename="$(basename "$file")"
+            mv "$file" "dist/Dev-Web-${platform}-${filename}"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: dev-web-${{ matrix.platform }}
