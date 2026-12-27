@@ -61,6 +61,7 @@ function showPage(page) {
     document.getElementById("languageSelect").value = currentLanguage;
     document.getElementById("languageInfo").textContent = languageDescriptions[currentLanguage] || "";
     renderTabs();
+    if (page === "releases") loadReleases();
 }
 
 function renderTabs() {
@@ -71,7 +72,7 @@ function renderTabs() {
         div.className = "tab" + (currentTab === tab ? " active" : "");
         const name = document.createElement("span");
         name.textContent = websiteTabs[tab] ? websiteTabs[tab].name :
-            tab === "editor" ? "Script Editor" : tab === "debugger" ? "Debugger" : "Runner";
+            tab === "editor" ? "Script Editor" : tab === "debugger" ? "Debugger" : tab === "runner" ? "Runner" : "Releases";
         const close = document.createElement("span");
         close.className = "tab-close";
         close.textContent = "×";
@@ -412,6 +413,67 @@ function openWebsiteFromHome() {
 function openWebsite(name, url) {
     if (!/^https?:\/\//i.test(url)) return;
     window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// Load published releases from the public GitHub API.
+let releasesLoaded = false;
+async function loadReleases() {
+    if (releasesLoaded) return;
+    const latest = document.getElementById("latestRelease");
+    const list = document.getElementById("releaseList");
+    try {
+        const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases");
+        if (!response.ok) throw new Error("GitHub returned " + response.status);
+        const releases = await response.json();
+        latest.innerHTML = "";
+        list.innerHTML = "";
+        if (!releases.length) {
+            latest.textContent = "No published releases yet. The first desktop release will appear here after it is published.";
+            list.textContent = "No releases published yet.";
+            releasesLoaded = true;
+            return;
+        }
+        const newest = releases[0];
+        const title = document.createElement("h3");
+        title.textContent = newest.name || newest.tag_name;
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = "Published " + new Date(newest.published_at).toLocaleDateString();
+        const notes = document.createElement("p");
+        notes.textContent = newest.body || "No release notes were added.";
+        const link = document.createElement("a");
+        link.href = newest.html_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = "View latest release and downloads";
+        latest.append(title, date, notes, link);
+        releases.forEach(release => {
+            const card = document.createElement("div");
+            card.className = "release-item";
+            const heading = document.createElement("h3");
+            heading.textContent = release.name || release.tag_name;
+            const info = document.createElement("p");
+            info.className = "muted";
+            info.textContent = release.tag_name + " · " + new Date(release.published_at).toLocaleDateString();
+            const body = document.createElement("p");
+            body.textContent = (release.body || "No release notes.").slice(0, 700);
+            const downloads = document.createElement("div");
+            downloads.className = "release-downloads";
+            (release.assets || []).forEach(asset => {
+                const a = document.createElement("a");
+                a.href = asset.browser_download_url; a.target = "_blank"; a.rel = "noopener noreferrer";
+                a.textContent = asset.name + " (" + (asset.size / 1048576).toFixed(1) + " MB)";
+                downloads.appendChild(a);
+            });
+            const details = document.createElement("a");
+            details.href = release.html_url; details.target = "_blank"; details.rel = "noopener noreferrer";
+            details.textContent = "Release details";
+            card.append(heading, info, body, downloads, details);
+            list.appendChild(card);
+        });
+        releasesLoaded = true;
+    } catch (error) {
+        latest.textContent = "Could not load releases. Open GitHub Releases to check manually.";
+        list.textContent = error.message;
+    }
 }
 
 // Start up
