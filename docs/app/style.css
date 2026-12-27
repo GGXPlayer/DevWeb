@@ -67,3 +67,31 @@ textarea:focus { border-color: #5865f2; }
 .about-links a, .panel a { color:#aeb8ff; }
 #packFormat, #addonName, #addonVersion, #addonType { display:block; width:100%; max-width:420px; margin:7px 0 14px; padding:10px; color:#fff; background:#111318; border:1px solid #343943; border-radius:7px; }
 #mcOutput { min-height:220px; }
+
+/* Dev Web visual refresh */
+:root { --accent:#7785ff; --panel-glass:rgba(32,35,42,.88); }
+body { background:radial-gradient(ellipse at 15% 0%,rgba(88,101,242,.16),transparent 36%),radial-gradient(ellipse at 90% 18%,rgba(29,185,151,.08),transparent 30%),#15171c; }
+main { max-width:1440px; margin:0 auto; }
+.page.active { animation:pageIn .28s ease both; }
+@keyframes pageIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+.panel { background:var(--panel-glass); box-shadow:0 12px 32px rgba(0,0,0,.12); backdrop-filter:blur(10px); }
+.card,.tool-card { transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.card:hover,.tool-card:hover { transform:translateY(-3px); border-color:#7785ff; box-shadow:0 12px 28px rgba(0,0,0,.2); }
+button { transition:transform .15s ease,filter .15s ease; }
+button:hover { filter:brightness(1.12); transform:translateY(-1px); }
+.logo-mark { background:linear-gradient(135deg,#5865f2,#25b99a); color:white; box-shadow:0 4px 16px #5865f255; }
+.toolbox-heading { display:flex; justify-content:space-between; align-items:center; padding:24px 28px; margin-bottom:18px; border:1px solid #3b4566; border-radius:16px; background:linear-gradient(115deg,rgba(88,101,242,.22),rgba(37,185,154,.1),rgba(32,35,42,.9)); overflow:hidden; }
+.toolbox-heading h1 { margin:4px 0 8px; font-size:clamp(28px,4vw,42px); }
+.eyebrow { color:#aeb8ff; letter-spacing:2px; font-size:11px; font-weight:700; }
+.toolbox-orb { width:90px; height:90px; flex:none; display:grid; place-items:center; border-radius:28px; font-size:44px; color:white; background:linear-gradient(135deg,#5865f2,#25b99a); box-shadow:0 0 45px #5865f255; animation:floatOrb 4s ease-in-out infinite; }
+@keyframes floatOrb { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(5deg); } }
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+.tool-card { margin:0; min-width:0; }
+.tool-input { height:125px; min-height:90px; margin:10px 0; }
+.tool-field { display:block; width:100%; margin:7px 0 13px; padding:10px; color:white; background:#111318; border:1px solid #343943; border-radius:7px; }
+.tool-output { white-space:pre-wrap; overflow-wrap:anywhere; background:#111318; color:#b8d9ff; border:1px solid #343943; padding:12px; border-radius:8px; margin:12px 0; font:13px Consolas,monospace; min-height:44px; }
+.tool-status { font-size:13px; }
+.tool-status.success { color:#79dca0; }
+.tool-status.error-text { color:#ff929c; }
+.color-preview { height:36px; border-radius:8px; border:1px solid #ffffff30; background:#5865f2; margin:10px 0; transition:background .2s ease; }
+@media(max-width:650px) { body { min-width:0; } .toolbox-heading { padding:18px; } .toolbox-orb { width:62px; height:62px; font-size:30px; border-radius:20px; } header { flex-wrap:wrap; height:auto; min-height:58px; } }
