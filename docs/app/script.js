@@ -479,6 +479,69 @@ function setupTooltips() {
   });
 }
 
+
+function getToolText(id) {
+  const el=document.getElementById(id);
+  return el ? (("value" in el) ? el.value : el.textContent) : "";
+}
+async function copyToolText(id) {
+  const value=getToolText(id);
+  if(!value || /appear here|waiting for/i.test(value)) return;
+  try { await navigator.clipboard.writeText(value); }
+  catch { alert("Clipboard access is unavailable. Select and copy the text manually."); }
+}
+function formatJsonTool() {
+  const input=document.getElementById("jsonInput").value;
+  const status=document.getElementById("jsonStatus");
+  try {
+    document.getElementById("jsonOutput").value=JSON.stringify(JSON.parse(input),null,2);
+    status.textContent="✓ Valid JSON — formatted successfully.";
+    status.className="tool-status success";
+  } catch(error) {
+    status.textContent="✕ JSON error: "+error.message;
+    status.className="tool-status error-text";
+  }
+}
+function minifyJsonTool() {
+  try {
+    document.getElementById("jsonOutput").value=JSON.stringify(JSON.parse(document.getElementById("jsonInput").value));
+    document.getElementById("jsonStatus").textContent="✓ JSON minified.";
+    document.getElementById("jsonStatus").className="tool-status success";
+  } catch(error) {
+    document.getElementById("jsonStatus").textContent="✕ JSON error: "+error.message;
+    document.getElementById("jsonStatus").className="tool-status error-text";
+  }
+}
+function generateToolUuid() {
+  const id=crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);});
+  document.getElementById("uuidOutput").textContent=id;
+}
+function buildGiveCommand() {
+  const item=document.getElementById("giveItem").value.trim();
+  const count=Math.max(1,Math.min(64,Number(document.getElementById("giveCount").value)||1));
+  const target=document.getElementById("giveTarget").value;
+  if(!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/i.test(item)) {
+    document.getElementById("giveOutput").textContent="Enter a valid namespaced item ID, e.g. minecraft:diamond.";
+    return;
+  }
+  document.getElementById("giveOutput").textContent="/give "+target+" "+item+" "+count;
+}
+function convertHexColor() {
+  const hex=document.getElementById("hexColor").value.trim().replace(/^#/,"");
+  if(!/^[0-9a-f]{6}$/i.test(hex)) {
+    document.getElementById("colorOutput").textContent="Enter a six-digit hex colour, e.g. #5865F2.";
+    return;
+  }
+  const rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  document.getElementById("colorOutput").textContent="RGB: "+rgb.join(", ")+"\nCSS: rgb("+rgb.join(", ")+")";
+  document.getElementById("colorPreview").style.background="#"+hex;
+}
+function makePackTree() {
+  const raw=document.getElementById("packNamespace").value.trim().toLowerCase();
+  const ns=raw.replace(/[^a-z0-9_-]/g,"_") || "my_pack";
+  document.getElementById("packTree").textContent="my_resource_pack/\n├─ pack.mcmeta\n└─ assets/\n   └─ "+ns+"/\n      ├─ textures/\n      │  ├─ block/\n      │  └─ item/\n      ├─ models/\n      │  ├─ block/\n      │  └─ item/\n      ├─ blockstates/\n      ├─ lang/\n      └─ sounds/";
+}
+
 // Start up
 renderProjects();
 renderTabs();
