@@ -89,3 +89,31 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 .tool-status.error-text { color:#ff929c; }
 .color-preview { height:36px; border-radius:8px; border:1px solid #ffffff30; background:#5865f2; margin:10px 0; transition:background .2s ease; }
 @media(max-width:650px) { body { min-width:0; } .toolbox-heading { padding:18px; } .toolbox-orb { width:62px; height:62px; font-size:30px; border-radius:20px; } header { flex-wrap:wrap; height:auto; min-height:58px; } }
+
+/* Settings view and light appearance */
+#settingsButton{flex:none;width:40px;height:40px;padding:0;font-size:21px;background:#343943;color:#e8ebff}
+#settingsButton:hover{background:#5865f2}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;margin-bottom:18px;border:1px solid #3b4566;border-radius:16px;background:linear-gradient(115deg,rgba(88,101,242,.2),rgba(37,185,154,.08),var(--panel-glass))}
+.settings-heading h1{margin:4px 0}
+.settings-icon{width:68px;height:68px;display:grid;place-items:center;border-radius:20px;font-size:34px;background:linear-gradient(135deg,#5865f2,#25b99a);color:white}
+.settings-panel{max-width:850px}
+.settings-control{display:block;width:100%;max-width:420px;margin:8px 0 18px;padding:10px;border-radius:7px;border:1px solid #454b5a;background:#111318;color:#fff}
+.setting-check{display:flex;align-items:center;gap:10px;margin:14px 0;cursor:pointer}
+.setting-check input{width:17px;height:17px;accent-color:#5865f2}
+.tooltips-disabled::after{display:none!important}
+:root[data-theme="light"]{color-scheme:light;--panel-glass:rgba(255,255,255,.92)}
+:root[data-theme="light"] body{color:#202431;background:radial-gradient(ellipse at 15% 0%,rgba(88,101,242,.10),transparent 36%),#f2f4fa}
+:root[data-theme="light"] header,:root[data-theme="light"] #languageBar{background:#fff;border-color:#dce0eb}
+:root[data-theme="light"] .panel{background:rgba(255,255,255,.94);border-color:#dce0eb;box-shadow:0 8px 24px rgba(30,40,70,.07)}
+:root[data-theme="light"] .tab{background:#edf0f7;color:#303747}
+:root[data-theme="light"] .tab.active{background:#dce3ff;color:#26346e}
+:root[data-theme="light"] .tab-close{color:#687083}
+:root[data-theme="light"] .card,:root[data-theme="light"] .project{background:#f7f8fc;border-color:#dce0eb;color:#202431}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea,:root[data-theme="light"] .output,:root[data-theme="light"] .tool-output,:root[data-theme="light"] .browser-address,:root[data-theme="light"] .browser-open-row input,:root[data-theme="light"] #filename,:root[data-theme="light"] .tool-field,:root[data-theme="light"] .settings-control{background:#fff;color:#202431;border-color:#cbd1df}
+:root[data-theme="light"] textarea{color:#263b59}
+:root[data-theme="light"] .secondary,:root[data-theme="light"] #addTab,:root[data-theme="light"] #settingsButton{background:#e7eaf3;color:#303747}
+:root[data-theme="light"] .muted{color:#687083}
+:root[data-theme="light"] .error{background:#fff0f1;color:#702b35}
+:root[data-theme="light"] .toolbox-heading,:root[data-theme="light"] .settings-heading{background:linear-gradient(115deg,#e7eaff,#e5f8f2,#fff);border-color:#d5dcf4}
+:root[data-theme="light"] .browser-toolbar{background:#f5f6fa;border-color:#dce0eb}
+@media(max-width:650px){.settings-heading{padding:16px}.settings-icon{width:54px;height:54px}}
