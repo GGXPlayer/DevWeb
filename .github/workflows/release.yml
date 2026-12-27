@@ -12,20 +12,21 @@ on:
         type: string
 permissions:
   contents: write
+
 jobs:
-  build:
+  build-core:
+    name: Build Windows and Linux installers
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             platform: win
+            label: Windows
             artifact: "dist/*.exe"
-          - os: macos-latest
-            platform: mac
-            artifact: "dist/*.dmg"
           - os: ubuntu-latest
             platform: linux
+            label: Linux
             artifact: "dist/*"
     runs-on: ${{ matrix.os }}
     steps:
@@ -38,41 +39,77 @@ jobs:
       - name: Label downloads by operating system
         shell: bash
         run: |
-          case "${{ matrix.platform }}" in
-            win) platform="Windows" ;;
-            mac) platform="macOS" ;;
-            linux) platform="Linux" ;;
-          esac
           for file in dist/*; do
             [ -f "$file" ] || continue
             filename="$(basename "$file")"
-            mv "$file" "dist/Dev-Web-${platform}-${filename}"
+            mv "$file" "Dev-Web-${{ matrix.label }}-$filename"
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: dev-web-${{ matrix.platform }}
+          name: dev-web-core-${{ matrix.platform }}
           path: ${{ matrix.artifact }}
           if-no-files-found: error
-  release:
-    # Publish every platform that built successfully, even if another platform was cancelled or failed.
-    if: always()
-    needs: build
+
+  build-mac:
+    name: Build macOS installer
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx --yes electron-builder@26 --mac --publish never
+      - name: Label downloads
+        shell: bash
+        run: |
+          for file in dist/*.dmg; do
+            [ -f "$file" ] || continue
+            filename="$(basename "$file")"
+            mv "$file" "Dev-Web-macOS-$filename"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev-web-mac
+          path: "Dev-Web-macOS-*.dmg"
+          if-no-files-found: error
+
+  publish-core:
+    name: Publish available Windows and Linux downloads
+    if: always() && needs.build-core.result != 'cancelled'
+    needs: build-core
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: dev-web-*
+          pattern: dev-web-core-*
           path: release-files
           merge-multiple: true
-      - name: Check that at least one platform produced downloads
+      - name: Check downloads
         shell: bash
         run: |
           if ! find release-files -type f -print -quit | grep -q .; then
-            echo "No desktop installers were produced by any platform."
+            echo "No Windows or Linux installers were produced."
             exit 1
           fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: release-files/*
+          fail_on_unmatched_files: true
+
+  publish-mac:
+    name: Add macOS download when ready
+    if: always() && needs.build-mac.result == 'success'
+    needs: build-mac
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-web-mac
+          path: release-files
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          files: release-files/*.dmg
           fail_on_unmatched_files: true
