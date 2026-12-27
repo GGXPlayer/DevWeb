@@ -1,7 +1,7 @@
 {
-  "name": "experiment-lab",
-  "version": "1.1.2",
-  "description": "Experiment Lab desktop development workspace",
+  "name": "dev-web",
+  "version": "1.1.3",
+  "description": "Dev Web desktop development workspace",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
