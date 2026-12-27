@@ -40,6 +40,34 @@ const editor = document.getElementById("code");
 const suggestionBox = document.getElementById("suggestions");
 let matches = [];
 let selected = 0;
+const defaultSettings = {theme:"system",tooltips:true,fontSize:14,tabSize:4,wordWrap:false,autocomplete:true,confirmDelete:true};
+let appSettings = {...defaultSettings};
+try { appSettings = {...defaultSettings,...JSON.parse(localStorage.getItem("devWebSettings") || "{}")}; } catch {}
+function saveSettings(){localStorage.setItem("devWebSettings",JSON.stringify(appSettings));}
+function applyTheme(){
+  const light=window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
+}
+function applyEditorSettings(){
+  ["code","debugCode","mcOutput"].forEach(id=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.style.fontSize=appSettings.fontSize+"px"; el.style.tabSize=appSettings.tabSize;
+    el.style.whiteSpace=appSettings.wordWrap?"pre-wrap":"pre";
+    el.style.overflowX=appSettings.wordWrap?"hidden":"auto";
+  });
+}
+function syncSettingsControls(){
+  const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete",confirmDeleteSetting:"confirmDelete"};
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});
+}
+function updateSetting(key,value){
+  if(!(key in defaultSettings))return; appSettings[key]=value; saveSettings(); applyTheme(); applyEditorSettings();
+  if(key==="tooltips")document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!value));
+}
+function resetSettings(){
+  appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();
+  document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));
+}
 
 // Navigation and tab management
 function goHome() { showPage("home"); }
@@ -77,7 +105,8 @@ function renderTabs() {
             releases: "Releases",
             minecraft: "Minecraft Tools",
             toolbox: "Developer Toolbox",
-            about: "About Dev Web"
+            about: "About Dev Web",
+            settings: "Settings"
         };
         name.textContent = websiteTabs[tab] ? websiteTabs[tab].name : (tabNames[tab] || tab);
         const close = document.createElement("span");
@@ -169,7 +198,7 @@ function loadProject(id) {
 }
 
 function deleteProject(id) {
-    if (!confirm("Delete this project?")) return;
+    if (appSettings.confirmDelete && !confirm("Delete this project?")) return;
     savedProjects = savedProjects.filter(p => p.id !== id);
     saveStorage();
     renderProjects();
@@ -182,7 +211,7 @@ function updateSuggestions() {
     suggestionBox.innerHTML = "";
     matches = [];
     selected = 0;
-    if (!word) return;
+    if (!word || !appSettings.autocomplete) return;
 
     matches = (keywords[currentLanguage] || []).filter(k =>
         k.toLowerCase().startsWith(word.toLowerCase()) && k !== word
@@ -583,7 +612,12 @@ function makePackTree() {
 }
 
 // Start up
+applyTheme();
+applyEditorSettings();
+if(window.matchMedia)window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(appSettings.theme==="system")applyTheme();});
 renderProjects();
 renderTabs();
 showPage("home");
 setupTooltips();
+syncSettingsControls();
+if(!appSettings.tooltips)document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.add("tooltips-disabled"));
