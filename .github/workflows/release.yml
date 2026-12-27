@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npx --yes electron-builder@26 --${{ matrix.platform }}
+      - run: npx --yes electron-builder@26 --${{ matrix.platform }} --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: dev-web-${{ matrix.platform }}
