@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Web — Experiment Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <div class="logo" onclick="goHome()">⚗ Experiment Lab</div>
+    <div id="tabs"></div>
+    <button id="addTab" onclick="goHome()" title="Home">+</button>
+</header>
+
+<div id="languageBar" class="hidden">
+    <span class="muted">Programming language:</span>
+    <select id="languageSelect" onchange="changeLanguage(this.value)">
+        <option>Experiment</option><option>Lua</option><option>Java</option>
+        <option>JavaScript</option><option>Python</option><option>HTML</option>
+        <option>CSS</option><option>C++</option><option>C#</option>
+        <option>Batch</option><option>JSON</option><option>SQL</option>
+        <option>PHP</option><option>TypeScript</option><option>XML</option>
+        <option>YAML</option><option>Markdown</option>
+    </select>
+    <span class="muted" id="languageInfo"></span>
+</div>
+
+<main>
+<section id="home" class="page active">
+    <h1>Welcome to Experiment Lab</h1>
+    <p class="muted">A browser-based coding workspace for experimenting, editing and checking code.</p>
+
+    <div class="panel">
+        <h2>Create something</h2>
+        <div class="cards">
+            <div class="card" onclick="openTool('editor')"><h2>💻 Script Editor</h2><p class="muted">Write and save code.</p></div>
+            <div class="card" onclick="openTool('debugger')"><h2>🐛 Debugger</h2><p class="muted">Check code for common errors.</p></div>
+            <div class="card" onclick="openTool('runner')"><h2>▶ Script Runner</h2><p class="muted">Run supported scripts.</p></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Websites</h2>
+        <p class="muted">In the web version, websites open in a new browser tab.</p>
+        <div class="cards">
+            <div class="card webcard" onclick="openWebsite('Google','https://www.google.com')"><img src="https://www.google.com/favicon.ico" alt=""><div><b>Google</b><p class="muted">Search the web.</p></div></div>
+            <div class="card webcard" onclick="openWebsite('YouTube','https://www.youtube.com')"><img src="https://www.youtube.com/s/desktop/favicon.ico" alt=""><div><b>YouTube</b><p class="muted">Watch videos.</p></div></div>
+            <div class="card webcard" onclick="openWebsite('Wikipedia','https://www.wikipedia.org')"><img src="https://www.wikipedia.org/favicon.ico" alt=""><div><b>Wikipedia</b><p class="muted">Explore information.</p></div></div>
+            <div class="card webcard" onclick="openWebsite('GitHub','https://github.com')"><img src="https://github.com/favicon.ico" alt=""><div><b>GitHub</b><p class="muted">Explore code projects.</p></div></div>
+        </div>
+        <div class="browser-open-row">
+            <input id="homeUrl" placeholder="Enter a website address, e.g. https://example.com">
+            <button onclick="openWebsiteFromHome()">Open website</button>
+        </div>
+    </div>
+
+    <div class="panel"><h2>My Projects</h2><div id="projects"></div></div>
+</section>
+
+<section id="editor" class="page">
+    <h1>Script Editor</h1>
+    <div class="panel">
+        <div class="editor-actions">
+            <input id="filename" value="My First Script" aria-label="Project name">
+            <button onclick="saveProject()">💾 Save</button>
+            <button onclick="runScript()">▶ Run</button>
+            <button class="secondary" onclick="copyEditorToDebugger();openTool('debugger')">🐛 Debug</button>
+        </div>
+        <textarea id="code" spellcheck="false" placeholder="Start writing code..."></textarea>
+        <div id="suggestions"></div>
+        <p class="muted">TAB: Autocomplete or indent | CTRL+ENTER: Run</p>
+    </div>
+    <div class="panel"><h2>Output</h2><div class="output" id="output">Ready.</div></div>
+</section>
+
+<section id="debugger" class="page">
+    <h1>Code Debugger</h1>
+    <div class="panel">
+        <textarea id="debugCode" spellcheck="false" placeholder="Paste your code here..."></textarea>
+        <div class="button-row">
+            <button onclick="debugScript()">🔍 Analyze code</button>
+            <button class="secondary" onclick="copyEditorToDebugger()">Load editor code</button>
+            <button class="secondary" onclick="sendDebuggerCodeToEditor()">Open in editor</button>
+        </div>
+    </div>
+    <div class="panel"><h2>Analysis results</h2><div id="debugResults">Waiting for code analysis...</div></div>
+</section>
+
+<section id="runner" class="page">
+    <h1>Script Runner</h1>
+    <div class="panel">
+        <h2>Saved scripts</h2>
+        <p class="muted">The built-in runner currently executes Experiment-language scripts. Other languages need their own runtime installed and configured.</p>
+        <div id="runnerProjects"></div>
+    </div>
+    <div class="panel"><h2>Runner output</h2><div class="output" id="runnerOutput">Select a script to run.</div></div>
+</section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
