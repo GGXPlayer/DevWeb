@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Experiment Lab</title>
+<title>Dev Web</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-    <div class="logo" onclick="goHome()">⚗ Experiment Lab</div>
+    <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark">⚗</span> Dev Web</div>
     <div id="tabs"></div>
     <button id="addTab" onclick="goHome()" title="Home">+</button>
 </header>
@@ -28,7 +28,7 @@
 
 <main>
 <section id="home" class="page active">
-    <h1>Welcome to Experiment Lab</h1>
+    <h1>Welcome to Dev Web</h1>
     <p class="muted">Your personal development workspace.</p>
 
     <div class="panel">
@@ -55,7 +55,7 @@
         </div>
     </div>
 
-    <div class="panel"><h2>My Projects</h2><div id="projects"></div></div>
+    <div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Developer resources</h2><p class="muted">Tools and information for creating Minecraft mods, resource packs and add-ons.</p><div class="button-row"><button data-tooltip="Open practical Minecraft development utilities" onclick="openTool('minecraft')">⛏ Minecraft tools</button><button class="secondary" data-tooltip="View project information, links and build details" onclick="openTool('about')">ℹ About Dev Web</button></div></div>
 </section>
 
 <section id="editor" class="page">
@@ -95,6 +95,38 @@
         <div id="runnerProjects"></div>
     </div>
     <div class="panel"><h2>Runner output</h2><div class="output" id="runnerOutput">Select a script to run.</div></div>
+</section>
+
+<section id="minecraft" class="page">
+  <h1>Minecraft development tools</h1>
+  <p class="muted">Quick generators for Java resource packs and Bedrock add-ons.</p>
+  <div class="panel">
+    <h2>Java resource pack metadata</h2>
+    <label for="packFormat">Pack format number</label>
+    <input id="packFormat" type="number" min="1" value="34">
+    <div class="button-row"><button data-tooltip="Generate a pack.mcmeta file for a Java resource pack" onclick="generateJavaPack()">Generate pack.mcmeta</button></div>
+  </div>
+  <div class="panel">
+    <h2>Bedrock add-on manifest</h2>
+    <label for="addonName">Add-on name</label><input id="addonName" value="My Add-on">
+    <label for="addonVersion">Version</label><input id="addonVersion" value="1.0.0">
+    <label for="addonType">Module type</label><select id="addonType"><option value="data">Behavior pack (data)</option><option value="resources">Resource pack (resources)</option></select>
+    <div class="button-row"><button data-tooltip="Create a Bedrock manifest.json with fresh UUIDs" onclick="generateBedrockManifest()">Generate manifest.json</button></div>
+  </div>
+  <div class="panel"><h2>Generated file</h2><textarea id="mcOutput" spellcheck="false" placeholder="Your generated Minecraft file will appear here..."></textarea><div class="button-row"><button class="secondary" data-tooltip="Copy the generated file to your clipboard" onclick="copyMcOutput()">Copy file</button><button data-tooltip="Move the generated file into the script editor" onclick="sendMcOutputToEditor()">Open in editor</button></div><p class="muted">These tools generate starter metadata only. Check the Minecraft version and official documentation before publishing.</p></div>
+</section>
+<section id="about" class="page">
+  <h1>About Dev Web</h1>
+  <div class="panel"><h2>Dev Web</h2><p>A compact development workspace for writing, checking and experimenting with code, including starter utilities for Minecraft creators.</p><p class="muted">App version: <strong>1.1.2</strong> · Build: <strong>1.1.2</strong></p></div>
+  <div class="panel"><h2>PSMania links</h2>
+    <ul class="about-links">
+      <li><a href="https://www.youtube.com/@PSManiaNet" target="_blank" rel="noopener noreferrer">YouTube — PSManiaNet</a></li>
+      <li><a href="https://psmania.net" target="_blank" rel="noopener noreferrer">Website — PSMania</a></li>
+      <li><a href="https://www.facebook.com/psmania.net" target="_blank" rel="noopener noreferrer">Facebook — PSMania</a></li>
+      <li><a href="https://twitter.com/TeamPSM" target="_blank" rel="noopener noreferrer">X / Twitter — TeamPSM</a></li>
+    </ul>
+  </div>
+  <p class="muted">Build information is updated with the app's release version.</p>
 </section>
 </main>
 <script src="script.js"></script>
