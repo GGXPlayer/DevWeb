@@ -3,6 +3,13 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub release tag to attach the installers to"
+        required: true
+        default: "v1.1.4"
+        type: string
 permissions:
   contents: write
 jobs:
@@ -66,5 +73,6 @@ jobs:
           fi
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: release-files/*
           fail_on_unmatched_files: true
