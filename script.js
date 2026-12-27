@@ -2,7 +2,7 @@
 
 const languages = ["Experiment","Lua","Java","JavaScript","Python","HTML","CSS","C++","C#","Batch","JSON","SQL","PHP","TypeScript","XML","YAML","Markdown"];
 const languageDescriptions = {
-    Experiment:"Built-in Experiment Lab language", Lua:"Lua scripting", Java:"Java programming",
+    Experiment:"Built-in Dev Web language", Lua:"Lua scripting", Java:"Java programming",
     JavaScript:"JavaScript programming", Python:"Python programming", HTML:"Web page markup",
     CSS:"Web page styling", "C++":"C++ programming", "C#":"C# programming", Batch:"Windows batch scripts",
     JSON:"Structured data", SQL:"Database queries", PHP:"PHP programming", TypeScript:"Typed JavaScript",
@@ -234,7 +234,7 @@ function executeCode(code, language) {
         if (line === "help") results.push("Commands: print, echo, time, about, clear");
         else if (line === "clear") results.length = 0;
         else if (line === "time") results.push(new Date().toLocaleTimeString());
-        else if (line === "about") results.push("Experiment Lab");
+        else if (line === "about") results.push("Dev Web");
         else if (line.startsWith("print(")) {
             const match = line.match(/^print\((.*)\)$/);
             if (!match) throw new Error(`Line ${index + 1}: Invalid print command.`);
@@ -476,7 +476,41 @@ function openWebsite(name,url) {
     showPage(id);
 }
 
-// Start up
+
+function generateJavaPack() {
+  const format = Math.max(1, Number(document.getElementById("packFormat").value) || 1);
+  document.getElementById("mcOutput").value = JSON.stringify({pack:{pack_format:format,description:"My Minecraft Resource Pack"}},null,2);
+}
+function generateBedrockManifest() {
+  const name = document.getElementById("addonName").value.trim() || "My Add-on";
+  const version = (document.getElementById("addonVersion").value.trim() || "1.0.0").split(".").map(n=>Math.max(0,Number(n)||0));
+  while(version.length<3) version.push(0);
+  const type = document.getElementById("addonType").value;
+  const manifest = {format_version:2,header:{name,description:name+" created with Dev Web",uuid:crypto.randomUUID(),version:version.slice(0,3),min_engine_version:[1,20,0]},modules:[{type,uuid:crypto.randomUUID(),version:version.slice(0,3)}]};
+  document.getElementById("mcOutput").value=JSON.stringify(manifest,null,2);
+}
+async function copyMcOutput() {
+  const value=document.getElementById("mcOutput").value;
+  if(!value) return;
+  try { await navigator.clipboard.writeText(value); alert("Generated file copied."); }
+  catch { alert("Clipboard access is unavailable. Select and copy the text manually."); }
+}
+function sendMcOutputToEditor() {
+  const output=document.getElementById("mcOutput").value;
+  if(!output) return;
+  editor.value=output;
+  document.getElementById("filename").value=document.getElementById("addonType")?.value==="resources" ? "manifest.json" : "Minecraft metadata";
+  openTool("editor");
+}
+function setupTooltips() {
+  document.querySelectorAll("button, .card, .logo, #addTab").forEach(el=>{
+    if(!el.dataset.tooltip){
+      const label=(el.getAttribute("aria-label")||el.innerText||el.title||"").trim().replace(/\s+/g," ");
+      if(label) el.dataset.tooltip=label.length>90?label.slice(0,87)+"…":label;
+    }
+  });
+}
+\n// Start up
 renderProjects();
 renderTabs();
 showPage("home");
