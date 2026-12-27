@@ -396,7 +396,7 @@ function openWebsiteFromHome() {
     const original = input.value.trim();
     if (!original) return;
     let address = original;
-    if (!/^https?:\\/\\//i.test(address)) address = "https://" + address;
+    if (!/^https?:\/\//i.test(address)) address = "https://" + address;
     try {
         const parsed = new URL(address);
         if (!["http:","https:"].includes(parsed.protocol)) throw new Error("Unsupported protocol");
@@ -404,13 +404,13 @@ function openWebsiteFromHome() {
     } catch {
         address = "https://www.google.com/search?q=" + encodeURIComponent(original);
     }
-    const hostname = new URL(address).hostname.replace(/^www\\./, "");
+    const hostname = new URL(address).hostname.replace(/^www\./, "");
     openWebsite(hostname || "Website", address);
     input.value = "";
 }
 
 function openWebsite(name, url) {
-    if (!/^https?:\\/\\//i.test(url)) return;
+    if (!/^https?:\/\//i.test(url)) return;
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
