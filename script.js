@@ -70,8 +70,16 @@ function renderTabs() {
         const div = document.createElement("div");
         div.className = "tab" + (currentTab === tab ? " active" : "");
         const name = document.createElement("span");
-        name.textContent = websiteTabs[tab] ? websiteTabs[tab].name :
-            tab === "editor" ? "Script Editor" : tab === "debugger" ? "Debugger" : "Runner";
+        const tabNames = {
+            editor: "Script Editor",
+            debugger: "Debugger",
+            runner: "Runner",
+            releases: "Releases",
+            minecraft: "Minecraft Tools",
+            toolbox: "Developer Toolbox",
+            about: "About Dev Web"
+        };
+        name.textContent = websiteTabs[tab] ? websiteTabs[tab].name : (tabNames[tab] || tab);
         const close = document.createElement("span");
         close.className = "tab-close";
         close.textContent = "×";
