@@ -460,8 +460,27 @@ async function loadReleases() {
             (release.assets || []).forEach(asset => {
                 const a = document.createElement("a");
                 a.href = asset.browser_download_url; a.target = "_blank"; a.rel = "noopener noreferrer";
-                a.textContent = asset.name + " (" + (asset.size / 1048576).toFixed(1) + " MB)";
-                downloads.appendChild(a);
+                const file = asset.name.toLowerCase();
+                let platform = "Check compatibility";
+                let description = "Desktop download. Check the file type and your operating system before installing.";
+                if (file.includes("windows") || file.endsWith(".exe")) {
+                    platform = "Windows PC";
+                    description = file.includes("portable") ? "Portable Windows app — no standard installer." : "Windows installer (.exe) — for Windows 10/11 PCs.";
+                } else if (file.includes("macos") || file.endsWith(".dmg")) {
+                    platform = "Mac";
+                    description = "macOS disk image (.dmg) — for Apple Mac computers.";
+                } else if (file.includes("linux") || file.endsWith(".appimage") || file.endsWith(".deb")) {
+                    platform = "Linux PC";
+                    description = file.endsWith(".deb") ? "Linux Debian/Ubuntu package (.deb)." : "Linux AppImage — for compatible Linux desktop systems.";
+                }
+                const label = document.createElement("strong");
+                label.textContent = platform + " — " + asset.name;
+                const detail = document.createElement("p");
+                detail.className = "muted";
+                detail.textContent = description + " (" + (asset.size / 1048576).toFixed(1) + " MB)";
+                a.appendChild(label);
+                downloads.append(a);
+                downloads.appendChild(detail);
             });
             const details = document.createElement("a");
             details.href = release.html_url; details.target = "_blank"; details.rel = "noopener noreferrer";
