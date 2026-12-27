@@ -1,0 +1,420 @@
+// EXPERIMENT LAB - renderer script
+
+const languages = ["Experiment","Lua","Java","JavaScript","Python","HTML","CSS","C++","C#","Batch","JSON","SQL","PHP","TypeScript","XML","YAML","Markdown"];
+const languageDescriptions = {
+    Experiment:"Built-in Experiment Lab language", Lua:"Lua scripting", Java:"Java programming",
+    JavaScript:"JavaScript programming", Python:"Python programming", HTML:"Web page markup",
+    CSS:"Web page styling", "C++":"C++ programming", "C#":"C# programming", Batch:"Windows batch scripts",
+    JSON:"Structured data", SQL:"Database queries", PHP:"PHP programming", TypeScript:"Typed JavaScript",
+    XML:"Markup language", YAML:"Configuration files", Markdown:"Formatted text"
+};
+const keywords = {
+    Experiment:["print","echo","help","clear","time","about"],
+    Lua:["local","function","end","if","then","else","for","while","return","nil","true","false","print","require"],
+    Java:["public","private","static","void","class","new","return","if","else","for","while","int","String","boolean","import"],
+    JavaScript:["const","let","var","function","return","if","else","for","while","class","new","async","await","import","export","console"],
+    Python:["def","class","return","if","elif","else","for","while","import","from","as","print","True","False","None","lambda"],
+    HTML:["html","head","body","div","span","script","style","button","input","title","p","h1"],
+    CSS:["color","background","margin","padding","display","flex","grid","border","width","height","font-size","position"],
+    "C++":["int","float","double","char","void","class","public","private","return","if","else","for","while","include","using","namespace"],
+    "C#":["using","namespace","class","public","private","static","void","string","int","return","if","else","new"],
+    Batch:["echo","set","if","else","goto","call","start","pause","exit","cls","title","for"],
+    JSON:["true","false","null"], SQL:["SELECT","FROM","WHERE","INSERT","UPDATE","DELETE","CREATE","TABLE","JOIN","ORDER","GROUP"],
+    PHP:["echo","function","class","public","private","return","if","else","foreach","while","namespace"],
+    TypeScript:["const","let","function","interface","type","class","public","private","return","async","await","import"],
+    XML:["xml","DOCTYPE"], YAML:["true","false","null"], Markdown:["#","##","###","**","-","[link]"]
+};
+
+let savedProjects = [];
+try {
+    savedProjects = JSON.parse(localStorage.getItem("experimentProjects") || "[]");
+    if (!Array.isArray(savedProjects)) savedProjects = [];
+} catch { savedProjects = []; }
+
+let currentLanguage = "Experiment";
+let openTabs = [];
+let currentTab = "home";
+let websiteCounter = 0;
+const websiteTabs = {};
+const editor = document.getElementById("code");
+const suggestionBox = document.getElementById("suggestions");
+let matches = [];
+let selected = 0;
+
+// Navigation and tab management
+function goHome() { showPage("home"); }
+
+function openTool(tool) {
+    if (!openTabs.includes(tool)) openTabs.push(tool);
+    showPage(tool);
+}
+
+function showPage(page) {
+    const target = document.getElementById(page);
+    if (!target) return;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    target.classList.add("active");
+    currentTab = page;
+
+    const isTool = ["editor","debugger","runner"].includes(page);
+    document.getElementById("languageBar").classList.toggle("hidden", !isTool);
+    document.getElementById("languageSelect").value = currentLanguage;
+    document.getElementById("languageInfo").textContent = languageDescriptions[currentLanguage] || "";
+    renderTabs();
+}
+
+function renderTabs() {
+    const container = document.getElementById("tabs");
+    container.innerHTML = "";
+    [...openTabs, ...Object.keys(websiteTabs)].forEach(tab => {
+        const div = document.createElement("div");
+        div.className = "tab" + (currentTab === tab ? " active" : "");
+        const name = document.createElement("span");
+        name.textContent = websiteTabs[tab] ? websiteTabs[tab].name :
+            tab === "editor" ? "Script Editor" : tab === "debugger" ? "Debugger" : "Runner";
+        const close = document.createElement("span");
+        close.className = "tab-close";
+        close.textContent = "×";
+        close.title = "Close tab";
+        close.onclick = event => { event.stopPropagation(); closeTab(tab); };
+        div.onclick = () => showPage(tab);
+        div.append(name, close);
+        container.appendChild(div);
+    });
+}
+
+function closeTab(tab) {
+    if (websiteTabs[tab]) {
+        const page = document.getElementById(tab);
+        if (page) {
+            const view = page.querySelector("webview");
+            if (view) { try { view.src = "about:blank"; } catch {} }
+            page.remove();
+        }
+        delete websiteTabs[tab];
+    }
+    openTabs = openTabs.filter(t => t !== tab);
+    if (currentTab === tab) goHome();
+    else renderTabs();
+}
+
+// Shared language selector
+function changeLanguage(language) {
+    if (!languages.includes(language)) return;
+    currentLanguage = language;
+    document.getElementById("languageInfo").textContent = languageDescriptions[language];
+    suggestionBox.innerHTML = "";
+}
+
+// Project storage
+function saveStorage() {
+    localStorage.setItem("experimentProjects", JSON.stringify(savedProjects));
+}
+
+function saveProject() {
+    const name = document.getElementById("filename").value.trim();
+    if (!name) { alert("Enter a project name."); return; }
+
+    const existing = savedProjects.find(p => p.name === name);
+    if (existing) {
+        existing.code = editor.value;
+        existing.language = currentLanguage;
+        existing.updated = new Date().toISOString();
+    } else {
+        savedProjects.push({ id:Date.now(), name, code:editor.value, language:currentLanguage, updated:new Date().toISOString() });
+    }
+    saveStorage();
+    renderProjects();
+    alert("Project saved!");
+}
+
+function renderProjects() {
+    const container = document.getElementById("projects");
+    container.innerHTML = "";
+    if (!savedProjects.length) container.textContent = "No saved projects.";
+
+    savedProjects.forEach(project => {
+        const row = document.createElement("div");
+        row.className = "project";
+        const label = document.createElement("span");
+        label.textContent = `📄 ${project.name} (${project.language || "Experiment"})`;
+        const open = document.createElement("button");
+        open.textContent = "Open";
+        open.onclick = () => loadProject(project.id);
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "danger";
+        remove.onclick = () => deleteProject(project.id);
+        row.append(label, open, remove);
+        container.appendChild(row);
+    });
+    renderRunnerProjects();
+}
+
+function loadProject(id) {
+    const project = savedProjects.find(p => p.id === id);
+    if (!project) return;
+    document.getElementById("filename").value = project.name;
+    editor.value = project.code || "";
+    changeLanguage(project.language || "Experiment");
+    openTool("editor");
+}
+
+function deleteProject(id) {
+    if (!confirm("Delete this project?")) return;
+    savedProjects = savedProjects.filter(p => p.id !== id);
+    saveStorage();
+    renderProjects();
+}
+
+// Editor autocomplete
+function updateSuggestions() {
+    const pos = editor.selectionStart;
+    const word = editor.value.slice(0, pos).match(/[a-zA-Z_]+$/)?.[0] || "";
+    suggestionBox.innerHTML = "";
+    matches = [];
+    selected = 0;
+    if (!word) return;
+
+    matches = (keywords[currentLanguage] || []).filter(k =>
+        k.toLowerCase().startsWith(word.toLowerCase()) && k !== word
+    );
+    matches.slice(0, 7).forEach(item => {
+        const option = document.createElement("div");
+        option.className = "suggestion";
+        option.textContent = item;
+        option.onclick = () => complete(item);
+        suggestionBox.appendChild(option);
+    });
+    highlightSuggestion();
+}
+
+function highlightSuggestion() {
+    [...suggestionBox.children].forEach((el, i) => el.classList.toggle("selected", i === selected));
+}
+
+function complete(word) {
+    const pos = editor.selectionStart;
+    const before = editor.value.slice(0, pos);
+    const after = editor.value.slice(editor.selectionEnd);
+    const prefix = before.replace(/[a-zA-Z_]+$/, "");
+    editor.value = prefix + word + after;
+    const newPos = prefix.length + word.length;
+    editor.focus();
+    editor.setSelectionRange(newPos, newPos);
+    suggestionBox.innerHTML = "";
+}
+
+editor.addEventListener("input", updateSuggestions);
+editor.addEventListener("keydown", event => {
+    if (event.key === "Tab") {
+        event.preventDefault();
+        if (matches.length) complete(matches[selected]);
+        else editor.setRangeText("    ", editor.selectionStart, editor.selectionEnd, "end");
+    }
+    if (event.key === "ArrowDown" && matches.length) {
+        event.preventDefault(); selected = (selected + 1) % Math.min(matches.length, 7); highlightSuggestion();
+    }
+    if (event.key === "ArrowUp" && matches.length) {
+        event.preventDefault(); selected = (selected - 1 + Math.min(matches.length, 7)) % Math.min(matches.length, 7); highlightSuggestion();
+    }
+    if (event.key === "Escape") suggestionBox.innerHTML = "";
+    if (event.key === "Enter" && event.ctrlKey) { event.preventDefault(); runScript(); }
+});
+
+// Built-in Experiment language execution only
+function executeCode(code, language) {
+    if (language !== "Experiment") {
+        return `The built-in runner currently supports Experiment only.\n\nSelected language: ${language}\n\nEditing and basic analysis are available. Running other languages requires their runtimes to be installed and configured.`;
+    }
+    const results = [];
+    for (const [index, raw] of code.split("\n").entries()) {
+        const line = raw.trim();
+        if (!line || line.startsWith("//")) continue;
+        if (line === "help") results.push("Commands: print, echo, time, about, clear");
+        else if (line === "clear") results.length = 0;
+        else if (line === "time") results.push(new Date().toLocaleTimeString());
+        else if (line === "about") results.push("Experiment Lab");
+        else if (line.startsWith("print(")) {
+            const match = line.match(/^print\((.*)\)$/);
+            if (!match) throw new Error(`Line ${index + 1}: Invalid print command.`);
+            results.push(match[1].replace(/^["']|["']$/g, ""));
+        } else if (line.startsWith("echo ")) results.push(line.slice(5));
+        else throw new Error(`Line ${index + 1}: Unknown command: ${line}`);
+    }
+    return results.join("\n") || "Script finished.";
+}
+
+function runScript() {
+    try { document.getElementById("output").textContent = executeCode(editor.value, currentLanguage); }
+    catch (error) { document.getElementById("output").textContent = "ERROR: " + error.message; }
+}
+
+// Debugger
+function debugScript() {
+    const code = document.getElementById("debugCode").value;
+    const lines = code.split("\n");
+    const issues = [];
+    const addError = (line, message, fix) => issues.push({line,message,fix});
+
+    if (currentLanguage === "Experiment") {
+        lines.forEach((raw, i) => {
+            const line = raw.trim();
+            if (!line || line.startsWith("//")) return;
+            if (line.startsWith("print(") && !/^print\((.*)\)$/.test(line))
+                addError(i+1, "Invalid print command.", 'Check parentheses. Example: print("Hello")');
+            else if (line.startsWith("print") && !line.startsWith("print("))
+                addError(i+1, "Incorrect print syntax.", 'Use print("Hello").');
+            else if (line.startsWith("echo") && !line.startsWith("echo "))
+                addError(i+1, "Missing space after echo.", "Use echo Hello.");
+            else if (!["help","clear","time","about"].includes(line) && !line.startsWith("print(") && !line.startsWith("echo "))
+                addError(i+1, "Unknown command.", "Check the command name or type help.");
+        });
+    } else if (["JavaScript","TypeScript","Java","C++","C#","Python","Lua","CSS"].includes(currentLanguage)) {
+        checkBrackets(code, addError);
+        if (currentLanguage === "Python") lines.forEach((line,i) => {
+            const clean = line.trim();
+            if (/^(def|class|if|elif|else|for|while|try|except|with)\b/.test(clean) && !clean.endsWith(":"))
+                addError(i+1, "Possible missing colon.", "Python block statements normally end with :");
+        });
+        if (currentLanguage === "Lua") lines.forEach((line,i) => {
+            if (/^local\s*$/.test(line.trim())) addError(i+1, "Incomplete local declaration.", "Add a variable name after local.");
+        });
+        if (currentLanguage === "CSS") lines.forEach((line,i) => {
+            const clean = line.trim();
+            if (clean.includes(":") && !/[;{}]$/.test(clean)) addError(i+1, "Possible missing semicolon.", "CSS declarations normally end with ;");
+        });
+    } else if (["HTML","XML"].includes(currentLanguage)) {
+        const stack = [];
+        const voidTags = ["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"];
+        lines.forEach((line,i) => {
+            [...line.matchAll(/<\/?([a-zA-Z][\w-]*)\b[^>]*>/g)].forEach(tag => {
+                const full = tag[0], name = tag[1].toLowerCase();
+                if (full.startsWith("</")) {
+                    if (stack.length && stack[stack.length-1].name === name) stack.pop();
+                    else addError(i+1, "Unexpected closing tag: " + name, "Check that your tags are correctly nested.");
+                } else if (!full.endsWith("/>") && !voidTags.includes(name)) stack.push({name,line:i+1});
+            });
+        });
+        stack.forEach(tag => addError(tag.line, "Unclosed HTML tag: " + tag.name, `Add a closing </${tag.name}> tag.`));
+    } else if (currentLanguage === "JSON") {
+        try { JSON.parse(code); }
+        catch (error) { addError(getJsonErrorLine(error.message, code), error.message, "Check commas, quotation marks, brackets and property names."); }
+    } else {
+        addError(1, "No dedicated analyzer for " + currentLanguage + " yet.", "A language-specific analyzer can be added later.");
+    }
+    showDebugResults(issues);
+}
+
+function checkBrackets(code, addError) {
+    const stack = [], pairs = {")":"(", "}":"{", "]":"["};
+    let quote = null, line = 1, comment = false;
+    for (let i=0; i<code.length; i++) {
+        const ch = code[i], next = code[i+1];
+        if (ch === "\n") { line++; comment = false; continue; }
+        if (comment) continue;
+        if (!quote && ch === "/" && next === "/") { comment = true; i++; continue; }
+        if (quote) { if (ch === quote && code[i-1] !== "\\") quote = null; continue; }
+        if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
+        if ("({[".includes(ch)) stack.push({char:ch,line});
+        else if (")]}" .includes(ch)) {
+            if (!stack.length || stack[stack.length-1].char !== pairs[ch])
+                addError(line, "Unexpected closing bracket: " + ch, "Check the matching opening bracket.");
+            else stack.pop();
+        }
+    }
+    stack.forEach(item => addError(item.line, "Missing closing bracket for " + item.char, "Add the matching closing bracket."));
+    if (quote) addError(line, "Unclosed string.", "Add the missing closing quotation mark.");
+}
+
+function getJsonErrorLine(message, code) {
+    const match = message.match(/position\s+(\d+)/i);
+    return match ? code.slice(0, Number(match[1])).split("\n").length : 1;
+}
+
+function showDebugResults(issues) {
+    const container = document.getElementById("debugResults");
+    container.innerHTML = "";
+    if (!issues.length) {
+        const success = document.createElement("div");
+        success.className = "project";
+        success.textContent = "✅ No obvious problems detected.";
+        container.appendChild(success);
+        return;
+    }
+    issues.forEach(problem => {
+        const div = document.createElement("div");
+        div.className = "error";
+        const title = document.createElement("b");
+        title.textContent = "⚠ Line " + problem.line;
+        const message = document.createElement("p");
+        message.textContent = problem.message;
+        const fix = document.createElement("p");
+        fix.textContent = "💡 Suggested fix: " + problem.fix;
+        div.append(title,message,fix);
+        container.appendChild(div);
+    });
+}
+
+function copyEditorToDebugger() {
+    document.getElementById("debugCode").value = editor.value;
+}
+function sendDebuggerCodeToEditor() {
+    editor.value = document.getElementById("debugCode").value;
+    document.getElementById("filename").value = "Debugged Script";
+    openTool("editor");
+}
+
+// Runner
+function renderRunnerProjects() {
+    const container = document.getElementById("runnerProjects");
+    container.innerHTML = "";
+    if (!savedProjects.length) { container.textContent = "No saved scripts."; return; }
+    savedProjects.forEach(project => {
+        const row = document.createElement("div");
+        row.className = "project";
+        const label = document.createElement("span");
+        label.textContent = `${project.name} (${project.language || "Experiment"})`;
+        const run = document.createElement("button");
+        run.textContent = "▶ Run";
+        run.onclick = () => {
+            try {
+                document.getElementById("runnerOutput").textContent =
+                    executeCode(project.code || "", project.language || "Experiment");
+            } catch (error) {
+                document.getElementById("runnerOutput").textContent = "ERROR: " + error.message;
+            }
+        };
+        row.append(label,run);
+        container.appendChild(row);
+    });
+}
+
+// Web version browser: external sites open in separate browser tabs.
+function openWebsiteFromHome() {
+    const input = document.getElementById("homeUrl");
+    const original = input.value.trim();
+    if (!original) return;
+    let address = original;
+    if (!/^https?:\\/\\//i.test(address)) address = "https://" + address;
+    try {
+        const parsed = new URL(address);
+        if (!["http:","https:"].includes(parsed.protocol)) throw new Error("Unsupported protocol");
+        address = parsed.href;
+    } catch {
+        address = "https://www.google.com/search?q=" + encodeURIComponent(original);
+    }
+    const hostname = new URL(address).hostname.replace(/^www\\./, "");
+    openWebsite(hostname || "Website", address);
+    input.value = "";
+}
+
+function openWebsite(name, url) {
+    if (!/^https?:\\/\\//i.test(url)) return;
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// Start up
+renderProjects();
+renderTabs();
+showPage("home");
