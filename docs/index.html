@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15171c">
+<meta name="description" content="Dev Web is a lightweight coding workspace with an editor, code checker and script runner.">
+<title>Dev Web — Coding Workspace</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;background:#111319;color:#f3f4f8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#29315a 0,transparent 42%),#111319}
+header{max-width:1100px;margin:auto;padding:26px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand span{color:#9ba7ff}
+nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#c8ceff;text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:70px 24px 90px}.eyebrow{color:#aab3ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}
+h1{font-size:clamp(42px,7vw,70px);line-height:1.04;max-width:780px;margin:18px 0}
+.lead{font-size:19px;line-height:1.65;color:#b8bdca;max-width:680px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 55px}
+.btn{display:inline-block;padding:13px 19px;border-radius:9px;background:#6977ff;color:white;font-weight:700}
+.btn.alt{background:#282d3b;border:1px solid #42495d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#1c202a;border:1px solid #343a4a;border-radius:14px;padding:22px}
+.card h2{font-size:18px;margin:0 0 10px}.card p{color:#aeb4c2;line-height:1.55;margin:0}
+.note{margin-top:26px;padding:18px 20px;border-left:3px solid #7784ff;background:#1a1e29;color:#b9bfce;line-height:1.6}
+footer{max-width:1100px;margin:auto;padding:0 24px 35px;color:#858c9c;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="brand">⌘ <span>Dev</span> Web</div><nav><a href="https://github.com/GGXPlayer/DevWeb">GitHub repository</a><a href="https://github.com/GGXPlayer/DevWeb/releases">Desktop releases</a></nav></header>
+<main>
+<div class="eyebrow">A simple space to build and experiment</div>
+<h1>Your coding workspace, in one place.</h1>
+<p class="lead">Write scripts, check code for common mistakes, save projects and experiment with different programming languages in a clean workspace.</p>
+<div class="actions"><a class="btn" href="./app/">Open the web app ↗</a><a class="btn alt" href="https://github.com/GGXPlayer/DevWeb">View source on GitHub</a></div>
+<div class="grid">
+<section class="card"><h2>⌨ Script editor</h2><p>Write code with language-aware suggestions and save projects in your browser.</p></section>
+<section class="card"><h2>⌕ Code checker</h2><p>Run lightweight checks for common syntax issues in supported languages.</p></section>
+<section class="card"><h2>▶ Script runner</h2><p>Try the built-in Experiment language runner and view its output.</p></section>
+<section class="card"><h2>◉ Web access</h2><p>Open useful websites from the workspace. External sites open in a separate browser tab.</p></section>
+</div>
+<div class="note"><strong>What to know:</strong> The built-in runner currently executes Experiment-language scripts only. Other language choices support editing and limited analysis, not full execution. The desktop Electron app has an embedded browser; the web version opens websites separately.</div>
+</main>
+<footer>Dev Web · Open-source project · <a href="https://github.com/GGXPlayer/DevWeb">GitHub</a></footer>
+</body></html>
