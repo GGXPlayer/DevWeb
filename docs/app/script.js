@@ -43,7 +43,15 @@ const defaultSettings={theme:"system",tooltips:true,fontSize:14,tabSize:4,wordWr
 let appSettings={...defaultSettings};
 try{appSettings={...defaultSettings,...JSON.parse(localStorage.getItem("devWebWebSettings")||"{}")};}catch{}
 function saveSettings(){localStorage.setItem("devWebWebSettings",JSON.stringify(appSettings));}
-function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;}
+function updateBrandIcon(){
+  const link=document.querySelector('link[rel="icon"]');if(!link)return;
+  const dark=document.documentElement.dataset.theme!=="light";
+  const a=dark?"#a855f7":"#5865f2",b=dark?"#22d3ee":"#25b99a";
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#101326"/><path d="M23 10h18M27 10v16L13 49c-3 5 1 10 7 10h24c6 0 10-5 7-10L37 26V10M18 46h28" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  link.href="data:image/svg+xml,"+encodeURIComponent(svg);
+}
+function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
+  updateBrandIcon();}
 if(window.matchMedia){const systemTheme=window.matchMedia("(prefers-color-scheme: light)");const refreshSystemTheme=()=>{if(appSettings.theme==="system")applyTheme();};if(systemTheme.addEventListener)systemTheme.addEventListener("change",refreshSystemTheme);else if(systemTheme.addListener)systemTheme.addListener(refreshSystemTheme);}
 function applyEditorSettings(){["code","debugCode"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.fontSize=appSettings.fontSize+"px";el.style.tabSize=appSettings.tabSize;el.style.whiteSpace=appSettings.wordWrap?"pre-wrap":"pre";el.style.overflowX=appSettings.wordWrap?"hidden":"auto";});}
 function syncSettingsControls(){const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete"};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});}
