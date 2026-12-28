@@ -9,7 +9,8 @@ contextBridge.exposeInMainWorld("devWebUpdater", {
     setWindowTheme: theme => {
         if (["light", "dark", "neon"].includes(theme)) ipcRenderer.send("devweb-window:theme", theme);
     },
-    checkForUpdates: () => ipcRenderer.invoke("devweb-updater:check"),
+    checkForUpdates: tag => ipcRenderer.invoke("devweb-updater:check", tag),
+    listReleases: () => ipcRenderer.invoke("devweb-updater:list"),
     downloadUpdate: () => ipcRenderer.invoke("devweb-updater:download"),
     installUpdate: () => ipcRenderer.invoke("devweb-updater:install"),
     onStatus: callback => {
