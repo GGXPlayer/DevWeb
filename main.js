@@ -24,46 +24,78 @@ function compareVersions(a, b) {
     return 0;
 }
 
-async function checkForUpdates() {
+async function fetchReleaseList() {
+    const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases?per_page=100", {
+        headers: { "Accept": "application/vnd.github+json", "User-Agent": "Dev-Web-Updater" },
+        signal: AbortSignal.timeout(20000)
+    });
+    if (!response.ok) throw new Error("Update service returned HTTP " + response.status);
+    return response.json();
+}
+
+async function listAvailableReleases() {
+    try {
+        const releases = await fetchReleaseList();
+        return releases.filter(release => !release.draft).map(release => {
+            const asset = (release.assets || []).find(item => {
+                const name = String(item.name || "").toLowerCase();
+                return name.includes("windows") && name.includes("setup") && name.endsWith(".exe") && item.browser_download_url;
+            });
+            return asset ? { tag: release.tag_name, name: release.name || release.tag_name, asset_name: asset.name } : null;
+        }).filter(Boolean);
+    } catch (error) {
+        sendUpdaterStatus("error", "Could not load release versions: " + error.message);
+        return [];
+    }
+}
+
+async function checkForUpdates(targetTag) {
     if (!app.isPackaged) {
         sendUpdaterStatus("development", "Automatic updates are available in the installed desktop app.");
         return { status: "development" };
     }
     if (process.platform !== "win32") {
-        sendUpdaterStatus("unsupported", "In-app installer updates are currently supported on Windows. Use the Downloads page for this platform.");
+        sendUpdaterStatus("unsupported", "In-app installer updates are currently supported on Windows. Use Downloads for this platform.");
         return { status: "unsupported" };
     }
     if (updateBusy) return { status: "busy" };
     try {
-        sendUpdaterStatus("checking", "Checking for updates…");
-        const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases/latest", {
+        sendUpdaterStatus("checking", "Checking " + (targetTag ? "selected release" : "latest release") + "…");
+        const url = targetTag
+            ? "https://api.github.com/repos/GGXPlayer/DevWeb/releases/tags/" + encodeURIComponent(targetTag)
+            : "https://api.github.com/repos/GGXPlayer/DevWeb/releases/latest";
+        const response = await fetch(url, {
             headers: { "Accept": "application/vnd.github+json", "User-Agent": "Dev-Web-Updater" },
             signal: AbortSignal.timeout(20000)
         });
-        if (!response.ok) throw new Error("Update service returned HTTP " + response.status);
+        if (!response.ok) throw new Error("Release lookup returned HTTP " + response.status);
         const release = await response.json();
-        const latestVersion = String(release.tag_name || "").replace(/^v/i, "");
-        if (!latestVersion || compareVersions(latestVersion, app.getVersion()) <= 0) {
+        const version = String(release.tag_name || "").replace(/^v/i, "");
+        const comparison = compareVersions(version, app.getVersion());
+        if (!version || comparison === 0 || (!targetTag && comparison < 0)) {
             availableUpdate = null;
             downloadedInstaller = null;
-            sendUpdaterStatus("current", "Dev Web is up to date (v" + app.getVersion() + ").");
+            sendUpdaterStatus("current", "Dev Web is already on v" + app.getVersion() + ".");
             return { status: "current", version: app.getVersion() };
         }
         const asset = (release.assets || []).find(item => {
             const name = String(item.name || "").toLowerCase();
             return name.includes("windows") && name.includes("setup") && name.endsWith(".exe") && item.browser_download_url;
         });
-        if (!asset) throw new Error("The latest release does not contain a Windows setup installer yet.");
-        availableUpdate = { version: latestVersion, url: asset.browser_download_url, name: asset.name, size: asset.size || 0 };
+        if (!asset) throw new Error("This release does not contain a Windows setup installer.");
+        availableUpdate = { version, url: asset.browser_download_url, name: asset.name, size: asset.size || 0 };
         downloadedInstaller = null;
-        sendUpdaterStatus("available", "Dev Web v" + latestVersion + " is available.", { version: latestVersion, size: asset.size || 0 });
-        return { status: "available", version: latestVersion, size: asset.size || 0 };
+        const direction = comparison < 0 ? "downgrade" : "upgrade";
+        const message = direction === "downgrade"
+            ? "Dev Web v" + version + " is selected. This will downgrade the installed version."
+            : "Dev Web v" + version + " is available to install.";
+        sendUpdaterStatus("available", message, { version, direction, size: asset.size || 0 });
+        return { status: "available", version, direction, size: asset.size || 0 };
     } catch (error) {
         sendUpdaterStatus("error", "Could not check for updates: " + error.message);
         return { status: "error", message: error.message };
     }
 }
-
 async function downloadUpdate() {
     if (process.platform !== "win32" || !availableUpdate) {
         return { status: "error", message: "There is no Windows update ready to download." };
@@ -146,7 +178,8 @@ ipcMain.on("devweb-window:theme", (_event, theme) => {
     mainWindow.setTitleBarOverlay({ ...palette, height: 34 });
 });
 
-ipcMain.handle("devweb-updater:check", () => checkForUpdates());
+ipcMain.handle("devweb-updater:check", (_event, tag) => checkForUpdates(tag));
+ipcMain.handle("devweb-updater:list", () => listAvailableReleases());
 ipcMain.handle("devweb-updater:download", () => downloadUpdate());
 ipcMain.handle("devweb-updater:install", () => installUpdate());
 
