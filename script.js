@@ -40,7 +40,7 @@ const editor = document.getElementById("code");
 const suggestionBox = document.getElementById("suggestions");
 let matches = [];
 let selected = 0;
-const defaultSettings = {theme:"system",tooltips:true,fontSize:14,tabSize:4,wordWrap:false,autocomplete:true,confirmDelete:true};
+const defaultSettings = {theme:"system",tooltips:true,fontSize:14,tabSize:4,wordWrap:false,autocomplete:true,confirmDelete:true,clockMode:"digital"};
 let appSettings = {...defaultSettings};
 try { appSettings = {...defaultSettings,...JSON.parse(localStorage.getItem("devWebSettings") || "{}")}; } catch {}
 function saveSettings(){localStorage.setItem("devWebSettings",JSON.stringify(appSettings));}
@@ -68,12 +68,12 @@ function applyEditorSettings(){
   });
 }
 function syncSettingsControls(){
-  const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete",confirmDeleteSetting:"confirmDelete"};
+  const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete",confirmDeleteSetting:"confirmDelete",clockModeSetting:"clockMode"};
   Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});
 }
 function updateSetting(key,value){
   if(!(key in defaultSettings))return; appSettings[key]=value; saveSettings(); applyTheme(); applyEditorSettings();
-  if(key==="tooltips")document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!value));
+  if(key==="tooltips")document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!value));if(key==="clockMode"&&window.applyClockMode)window.applyClockMode();
 }
 function resetSettings(){
   appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();
@@ -111,75 +111,28 @@ function openTutorial(id){
  panel.append(h,p,code);host.append(panel);openTool("tutorial-detail");
 }
 
-function goHome() { showPage("home"); }
-
-function openTool(tool) {
-    if (tool === "minecraft") tool = "game-creator";
-    if (tool === "releases" || tool === "all-releases") loadReleases();
-    if (!openTabs.includes(tool)) openTabs.push(tool);
-    showPage(tool);
+function goHome(){showPage("home");}
+function tabGroupFor(page){if(["editor","debugger","runner"].includes(page))return "script-tools";if(page==="creator-detail")return "game-creator";return page;}
+let tabSequence=[],draggedTabId=null,workspacePanes=[],activePane=0;
+function initializeWorkspace(){
+ const main=document.querySelector("main");if(!main||document.getElementById("workspace"))return;
+ const pages=[...main.querySelectorAll(":scope > .page")],workspace=document.createElement("div");workspace.id="workspace";
+ const left=document.createElement("div");left.className="workspace-pane";left.id="workspacePaneLeft";
+ const splitter=document.createElement("div");splitter.id="workspaceSplitter";splitter.setAttribute("role","separator");splitter.setAttribute("aria-label","Resize split views");
+ const handle=document.createElement("span");handle.className="splitter-handle";
+ const close=document.createElement("button");close.type="button";close.className="splitter-close";close.textContent="×";close.title="Close split view";close.addEventListener("click",collapseSplitView);splitter.append(handle,close);
+ const right=document.createElement("div");right.className="workspace-pane";right.id="workspacePaneRight";workspace.append(left,splitter,right);main.appendChild(workspace);pages.forEach(p=>left.appendChild(p));workspacePanes=[left,right];
+ [left,right].forEach(pane=>{pane.addEventListener("dragover",e=>{e.preventDefault();pane.classList.add("split-drop-hover");});pane.addEventListener("dragleave",e=>{if(!pane.contains(e.relatedTarget))pane.classList.remove("split-drop-hover");});pane.addEventListener("drop",e=>{e.preventDefault();pane.classList.remove("split-drop-hover");const tab=draggedTabId||e.dataTransfer.getData("text/plain");if(!tab)return;const r=pane.getBoundingClientRect(),ratio=(e.clientX-r.left)/Math.max(1,r.width);if(ratio<.22)splitTabIntoPane(tab,0);else if(ratio>.78)splitTabIntoPane(tab,1);else showPage(pageForTab(tab));});});
+ splitter.addEventListener("pointerdown",e=>{if(e.target===close)return;e.preventDefault();splitter.setPointerCapture(e.pointerId);const move=ev=>{const r=workspace.getBoundingClientRect(),pct=Math.max(22,Math.min(78,(ev.clientX-r.left)/r.width*100));workspace.style.setProperty("--split-left",pct+"%");};const up=()=>{splitter.removeEventListener("pointermove",move);splitter.removeEventListener("pointerup",up);splitter.removeEventListener("pointercancel",up);};splitter.addEventListener("pointermove",move);splitter.addEventListener("pointerup",up);splitter.addEventListener("pointercancel",up);});
 }
-
-function showPage(page) {
-    const target = document.getElementById(page);
-    if (!target) return;
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    target.classList.add("active");
-    currentTab = page;
-
-    const isTool = ["editor","debugger","runner"].includes(page);
-    document.getElementById("languageBar").classList.toggle("hidden", !isTool);
-    document.getElementById("languageSelect").value = currentLanguage;
-    document.getElementById("languageInfo").textContent = languageDescriptions[currentLanguage] || "";
-    renderTabs();
-}
-
-function renderTabs() {
-    const container = document.getElementById("tabs");
-    container.innerHTML = "";
-    [...openTabs, ...Object.keys(websiteTabs)].forEach(tab => {
-        const div = document.createElement("div");
-        div.className = "tab" + (currentTab === tab ? " active" : "");
-        const name = document.createElement("span");
-        const tabNames = {
-            "script-tools": "Script Tools",
-            editor: "Script Editor",
-            debugger: "Debugger",
-            runner: "Runner",
-            releases: "Downloads",
-            "all-releases": "All Releases",
-            minecraft: "Minecraft Tools",
-            "game-creator": "Game Creator", tutorials: "Tutorials", "creator-detail": "Creator Guide", "tutorial-detail": "Tutorial",
-            toolbox: "Developer Toolbox",
-            about: "About Dev Web",
-            settings: "Settings"
-        };
-        name.textContent = websiteTabs[tab] ? websiteTabs[tab].name : (tabNames[tab] || tab);
-        const close = document.createElement("span");
-        close.className = "tab-close";
-        close.textContent = "×";
-        close.title = "Close tab";
-        close.onclick = event => { event.stopPropagation(); closeTab(tab); };
-        div.onclick = () => showPage(tab);
-        div.append(name, close);
-        container.appendChild(div);
-    });
-}
-
-function closeTab(tab) {
-    if (websiteTabs[tab]) {
-        const page = document.getElementById(tab);
-        if (page) {
-            const view = page.querySelector("webview");
-            if (view) { try { view.src = "about:blank"; } catch {} }
-            page.remove();
-        }
-        delete websiteTabs[tab];
-    }
-    openTabs = openTabs.filter(t => t !== tab);
-    if (currentTab === tab) goHome();
-    else renderTabs();
-}
+function pageForTab(tab){if(tab==="script-tools"&&["editor","debugger","runner"].includes(currentTab))return currentTab;if(tab==="game-creator"&&currentTab==="creator-detail")return currentTab;return tab;}
+function splitTabIntoPane(tab,destination){initializeWorkspace();const id=pageForTab(tab),page=document.getElementById(id);if(!page)return;const source=workspacePanes.findIndex(p=>p.contains(page));document.getElementById("workspace").classList.add("split");if(source>=0&&source!==destination&&page.classList.contains("active"))page.classList.remove("active");workspacePanes[destination].appendChild(page);if(source>=0&&source!==destination&&!workspacePanes[source].querySelector(".page.active")){const fallback=document.getElementById(source===0?"home":"script-tools");if(fallback&&workspacePanes[source].contains(fallback))fallback.classList.add("active");}activePane=destination;showPage(id);}
+function collapseSplitView(){if(!workspacePanes.length)return;const left=workspacePanes[0],right=workspacePanes[1],rightActive=right.querySelector(".page.active");if(rightActive&&!left.querySelector(".page.active")){left.appendChild(rightActive);rightActive.classList.add("active");}[...right.querySelectorAll(".page")].forEach(p=>left.appendChild(p));document.getElementById("workspace").classList.remove("split");document.getElementById("workspace").style.removeProperty("--split-left");activePane=0;renderTabs();}
+function openTool(tool){if(tool==="minecraft")tool="game-creator";if(tool==="releases"||tool==="all-releases")loadReleases();const group=tabGroupFor(tool);if(!openTabs.includes(group))openTabs.push(group);if(!tabSequence.includes(group))tabSequence.push(group);showPage(tool);}
+function showPage(page){initializeWorkspace();const target=document.getElementById(page);if(!target)return;const existing=workspacePanes.findIndex(p=>p.contains(target));if(existing>=0)activePane=existing;const pane=workspacePanes[activePane];pane.querySelectorAll(".page.active").forEach(p=>p.classList.remove("active"));if(target.parentElement!==pane)pane.appendChild(target);target.classList.add("active");currentTab=page;const tool=["editor","debugger","runner"].includes(page),bar=document.getElementById("languageBar"),sel=document.getElementById("languageSelect"),info=document.getElementById("languageInfo");if(bar)bar.classList.toggle("hidden",!tool);if(sel)sel.value=currentLanguage;if(info)info.textContent=languageDescriptions[currentLanguage]||"";renderTabs();if(page==="releases"||page==="all-releases")loadReleases();}
+function renderTabs(){const c=document.getElementById("tabs");if(!c)return;c.replaceChildren();const valid=new Set([...openTabs,...Object.keys(websiteTabs)]);tabSequence=tabSequence.filter(t=>valid.has(t));[...valid].forEach(t=>{if(!tabSequence.includes(t))tabSequence.push(t);});const labels={"script-tools":"Script Tools",editor:"Script Tools",debugger:"Script Tools",runner:"Script Tools",releases:"Downloads","all-releases":"All Releases",minecraft:"Game Creator","game-creator":"Game Creator",tutorials:"Tutorials","creator-detail":"Game Creator","tutorial-detail":"Tutorial",toolbox:"Developer Toolbox",about:"About Dev Web",settings:"Settings"};tabSequence.forEach(tab=>{const d=document.createElement("div");d.className="tab"+(tabGroupFor(currentTab)===tab?" active":"");d.draggable=true;const n=document.createElement("span");n.textContent=websiteTabs[tab]?websiteTabs[tab].name:(labels[tab]||tab);const x=document.createElement("span");x.className="tab-close";x.textContent="×";x.title="Close tab";x.onclick=e=>{e.stopPropagation();closeTab(tab);};d.onclick=()=>showPage(tab);d.addEventListener("dragstart",e=>{draggedTabId=tab;d.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",tab);});d.addEventListener("dragend",()=>{draggedTabId=null;d.classList.remove("dragging");});d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("drop-target");});d.addEventListener("dragleave",()=>d.classList.remove("drop-target"));d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("drop-target");const from=draggedTabId||e.dataTransfer.getData("text/plain");if(!from||from===tab)return;const order=tabSequence.filter(t=>t!==from),at=order.indexOf(tab);order.splice(at<0?order.length:at,0,from);tabSequence=order;renderTabs();});d.append(n,x);c.appendChild(d);});}
+function closeTab(tab){if(websiteTabs[tab]){const p=document.getElementById(tab);if(p){const v=p.querySelector("webview");if(v){try{v.src="about:blank";}catch{}}p.remove();}delete websiteTabs[tab];}openTabs=openTabs.filter(t=>t!==tab);tabSequence=tabSequence.filter(t=>t!==tab);if(currentTab===tab||tabGroupFor(currentTab)===tab)goHome();else renderTabs();}
+function initializeClock(){const digital=document.getElementById("clockDigital"),analog=document.getElementById("clockAnalog");if(!digital||!analog)return;const face=document.createElement("div");face.className="clock-face";["hour","minute","second"].forEach(k=>{const h=document.createElement("span");h.className="clock-hand "+k;face.appendChild(h);});const pin=document.createElement("span");pin.className="clock-pin";face.appendChild(pin);analog.replaceChildren(face);const update=()=>{const now=new Date(),s=now.getSeconds()+now.getMilliseconds()/1000,m=now.getMinutes()+s/60,h=(now.getHours()%12)+m/60;digital.textContent=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});face.querySelector(".second").style.transform="translateX(-50%) rotate("+(s*6)+"deg)";face.querySelector(".minute").style.transform="translateX(-50%) rotate("+(m*6)+"deg)";face.querySelector(".hour").style.transform="translateX(-50%) rotate("+(h*30)+"deg)";};window.applyClockMode=()=>{const mode=appSettings.clockMode||"digital";digital.hidden=mode!=="digital";analog.hidden=mode!=="analog";};window.applyClockMode();update();setInterval(update,250);}
 
 // Shared language selector
 function changeLanguage(language) {
@@ -953,8 +906,10 @@ applyTheme();
 applyEditorSettings();
 if(window.matchMedia)window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(appSettings.theme==="system")applyTheme();});
 renderProjects();
+initializeWorkspace();
 renderTabs();
 showPage("home");
+initializeClock();
 setupTooltips();
 initializeUpdater();
 syncSettingsControls();
