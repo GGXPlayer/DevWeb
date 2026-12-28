@@ -118,6 +118,8 @@ function createWindow() {
     mainWindow = new BrowserWindow({
         width: 1400, height: 900, minWidth: 900, minHeight: 600,
         backgroundColor: "#15171c",
+        titleBarStyle: "hidden",
+        titleBarOverlay: { color: "#20232a", symbolColor: "#eeeeee", height: 34 },
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             nodeIntegration: false,
@@ -132,6 +134,17 @@ function createWindow() {
     });
     mainWindow.on("closed", () => { mainWindow = null; });
 }
+
+ipcMain.on("devweb-window:theme", (_event, theme) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const palettes = {
+        light: { color: "#ffffff", symbolColor: "#202638" },
+        dark: { color: "#20232a", symbolColor: "#eeeeee" },
+        neon: { color: "#211a3b", symbolColor: "#f3efff" }
+    };
+    const palette = palettes[theme] || palettes.dark;
+    mainWindow.setTitleBarOverlay({ ...palette, height: 34 });
+});
 
 ipcMain.handle("devweb-updater:check", () => checkForUpdates());
 ipcMain.handle("devweb-updater:download", () => downloadUpdate());
