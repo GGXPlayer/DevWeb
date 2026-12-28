@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-    <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark" aria-hidden="true">⚗</span> Dev Web</div>
+    <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><defs><linearGradient id="devWebLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--logo-start)"/><stop offset="1" stop-color="var(--logo-end)"/></linearGradient></defs><path d="M10 4h12M12 4v8L5 25c-1.5 2.5.3 5 3.2 5h15.6c2.9 0 4.7-2.5 3.2-5L20 12V4M8 23h16" fill="none" stroke="url(#devWebLogoGradient)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Dev Web</div>
     <div id="tabs"></div>
     <button id="addTab" onclick="goHome()" title="Home">+</button>
     <button id="settingsButton" onclick="openTool('settings')" title="Settings" aria-label="Open settings">⚙</button>
@@ -34,13 +34,7 @@
     <p class="muted">Your personal development workspace.</p>
 
     <div class="panel">
-        <h2>Create something</h2><div class="button-row"><button onclick="openTool(&quot;tutorials&quot;)">📘 Tutorials</button><button class="secondary" onclick="openTool(&quot;game-creator&quot;)">🎮 Game Creator</button></div>
-        <div class="cards">
-            <div class="card" onclick="openTool('editor')"><h2>💻 Script Editor</h2><p class="muted">Write and save code.</p></div>
-            <div class="card" onclick="openTool('debugger')"><h2>🐛 Debugger</h2><p class="muted">Check code for common errors.</p></div>
-            <div class="card" onclick="openTool('runner')"><h2>▶ Script Runner</h2><p class="muted">Run supported scripts.</p></div>
-        </div>
-    </div>
+        <h2>Create something</h2><div class="button-row"><button onclick="openTool(&quot;script-tools&quot;)">⌨ Script Tools</button><div class="button-row"><button onclick="openTool(&quot;tutorials&quot;)">📘 Tutorials</button><button class="secondary" onclick="openTool(&quot;game-creator&quot;)">🎮 Game Creator</button></div>
 
     <div class="panel">
         <h2>Websites</h2>
@@ -58,6 +52,16 @@
     </div>
 
     <div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Developer toolbox</h2><p class="muted">Extra helpers for Minecraft creators and everyday coding.</p><div class="button-row"><button data-tooltip="Open JSON, UUID, command and colour utilities" onclick="openTool(&quot;toolbox&quot;)">🧰 Open toolbox</button><button class="secondary" onclick="openTool(&quot;minecraft&quot;)">⛏ Minecraft tools</button><button class="secondary" onclick="openTool(&quot;about&quot;)">ℹ About</button></div></div><div class="panel"><h2>Developer resources</h2><p class="muted">Tools and information for creating Minecraft mods, resource packs and add-ons.</p><div class="button-row"><button data-tooltip="Open practical Minecraft development utilities" onclick="openTool('minecraft')">⛏ Minecraft tools</button><button class="secondary" data-tooltip="View project information, links and build details" onclick="openTool('about')">ℹ About Dev Web</button></div></div>
+</section>
+
+<section id="script-tools" class="page">
+    <h1>Script Tools</h1>
+    <p class="muted">Choose a coding workspace.</p>
+    <div class="cards">
+        <div class="card" onclick="openTool('editor')"><h2>💻 Script Editor</h2><p class="muted">Write and save code.</p></div>
+        <div class="card" onclick="openTool('debugger')"><h2>🐛 Debugger</h2><p class="muted">Check code for common errors.</p></div>
+        <div class="card" onclick="openTool('runner')"><h2>▶ Script Runner</h2><p class="muted">Run supported scripts.</p></div>
+    </div>
 </section>
 
 <section id="editor" class="page">
