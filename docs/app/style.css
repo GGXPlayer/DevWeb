@@ -175,3 +175,11 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 :root[data-theme="light"] .tutorial-code{background:#edf1f8;color:#23324a}
 #creator-detail ol{line-height:1.8;padding-left:24px}
 .web-build .desktop-only{display:none!important}
+
+
+/* Script Tools navigation and theme-aware Dev Web brand mark */
+:root { --logo-start:#a855f7; --logo-end:#22d3ee; }
+:root[data-theme="light"] { --logo-start:#5865f2; --logo-end:#25b99a; }
+.logo-mark { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,color-mix(in srgb,var(--logo-start) 22%,transparent),color-mix(in srgb,var(--logo-end) 22%,transparent)); color:var(--logo-start); box-shadow:0 4px 16px color-mix(in srgb,var(--logo-start) 30%,transparent); }
+.logo-mark svg { width:23px; height:23px; display:block; }
+#script-tools .card { min-height:145px; }
