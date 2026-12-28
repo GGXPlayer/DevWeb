@@ -95,3 +95,21 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 .tool-status.error-text { color:#ff929c; }
 .color-preview { height:36px; border-radius:8px; border:1px solid #ffffff30; background:#5865f2; margin:10px 0; transition:background .2s ease; }
 @media(max-width:650px) { body { min-width:0; } .toolbox-heading { padding:18px; } .toolbox-orb { width:62px; height:62px; font-size:30px; border-radius:20px; } header { flex-wrap:wrap; height:auto; min-height:58px; } }
+
+
+/* In-app release and download pages */
+.release-item { display:block; }
+.release-heading { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.release-heading h3 { margin:0; }
+.release-badge { display:inline-flex; align-items:center; border:1px solid #596174; border-radius:999px; padding:4px 9px; color:#cbd2e3; font-size:11px; font-weight:700; }
+.prerelease-badge { border-color:#8b74d5; color:#d6c8ff; background:#8b74d51c; }
+.release-meta { margin:9px 0 14px; }
+.release-notes { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#d8dce6; margin:10px 0 18px; }
+.release-item h4 { margin:12px 0 8px; font-size:14px; }
+.release-downloads { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:9px; }
+.release-downloads .download-link { display:flex; flex-direction:column; gap:6px; padding:12px; border:1px solid #424b60; border-radius:9px; background:#191d26; color:#dce2ff; text-decoration:none; min-width:0; overflow-wrap:anywhere; }
+.release-downloads .download-link:hover { border-color:#8793ff; background:#242a3a; }
+.release-downloads .download-link span { font-size:12px; }
+.release-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:18px 2px 8px; }
+.release-tag { margin-top:14px; }
+@media(max-width:650px) { .release-footer { align-items:flex-start; flex-direction:column; } .release-downloads { grid-template-columns:1fr; } }
