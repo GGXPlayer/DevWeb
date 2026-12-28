@@ -23,11 +23,13 @@ jobs:
           - os: windows-latest
             platform: win
             label: Windows
-            artifact: "dist/*.exe"
+            artifact: "dist/Dev-Web-Windows-*.exe"
           - os: ubuntu-latest
             platform: linux
             label: Linux
-            artifact: "dist/*"
+            artifact: |
+              dist/Dev-Web-Linux-*.deb
+              dist/Dev-Web-Linux-*.AppImage
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,11 +41,19 @@ jobs:
       - name: Label downloads by operating system
         shell: bash
         run: |
-          for file in dist/*; do
-            [ -f "$file" ] || continue
-            filename="$(basename "$file")"
-            mv "$file" "Dev-Web-${{ matrix.label }}-$filename"
-          done
+          if [ "${{ matrix.platform }}" = "win" ]; then
+            for file in dist/*.exe; do
+              [ -f "$file" ] || continue
+              filename="$(basename "$file")"
+              mv "$file" "dist/Dev-Web-Windows-$filename"
+            done
+          else
+            for file in dist/*.deb dist/*.AppImage; do
+              [ -f "$file" ] || continue
+              filename="$(basename "$file")"
+              mv "$file" "dist/Dev-Web-Linux-$filename"
+            done
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dev-web-core-${{ matrix.platform }}
@@ -66,12 +76,12 @@ jobs:
           for file in dist/*.dmg; do
             [ -f "$file" ] || continue
             filename="$(basename "$file")"
-            mv "$file" "Dev-Web-macOS-$filename"
+            mv "$file" "dist/Dev-Web-macOS-$filename"
           done
       - uses: actions/upload-artifact@v4
         with:
           name: dev-web-mac
-          path: "Dev-Web-macOS-*.dmg"
+          path: "dist/Dev-Web-macOS-*.dmg"
           if-no-files-found: error
 
   publish-core:
@@ -85,17 +95,19 @@ jobs:
           pattern: dev-web-core-*
           path: release-files
           merge-multiple: true
-      - name: Check downloads
+      - name: Flatten and check downloads
         shell: bash
         run: |
-          if ! find release-files -type f -print -quit | grep -q .; then
+          mkdir -p release-files-flat
+          find release-files -type f -exec cp {} release-files-flat/ \;
+          if ! find release-files-flat -type f -print -quit | grep -q .; then
             echo "No Windows or Linux installers were produced."
             exit 1
           fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
-          files: release-files/*
+          files: release-files-flat/*
           fail_on_unmatched_files: true
 
   publish-mac:
@@ -111,5 +123,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
-          files: release-files/*.dmg
+          files: release-files/**/*.dmg
           fail_on_unmatched_files: true
