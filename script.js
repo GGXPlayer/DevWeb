@@ -956,3 +956,45 @@ showPage("home");
 setupTooltips();
 syncSettingsControls();
 if(!appSettings.tooltips)document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.add("tooltips-disabled"));
+
+
+// Desktop-only update controls. The website build does not expose the updater bridge.
+function setUpdaterStatus(message) {
+    const status = document.getElementById("updaterStatus");
+    if (status) status.textContent = message || "Update status unavailable.";
+}
+function updateUpdaterButtons(state) {
+    const download = document.getElementById("downloadUpdateButton");
+    const install = document.getElementById("installUpdateButton");
+    const check = document.getElementById("checkUpdateButton");
+    if (download) download.hidden = state !== "available";
+    if (install) install.hidden = state !== "downloaded";
+    if (check) check.disabled = ["checking", "downloading", "installing"].includes(state);
+}
+async function checkDevWebUpdate() {
+    if (!window.devWebUpdater) {
+        setUpdaterStatus("Automatic updates are available in the installed desktop app.");
+        return;
+    }
+    updateUpdaterButtons("checking");
+    const result = await window.devWebUpdater.checkForUpdates();
+    if (result && result.status === "available") updateUpdaterButtons("available");
+    else updateUpdaterButtons(result && result.status ? result.status : "error");
+}
+async function downloadDevWebUpdate() {
+    if (!window.devWebUpdater) return;
+    updateUpdaterButtons("downloading");
+    const result = await window.devWebUpdater.downloadUpdate();
+    updateUpdaterButtons(result && result.status ? result.status : "error");
+}
+async function installDevWebUpdate() {
+    if (!window.devWebUpdater) return;
+    await window.devWebUpdater.installUpdate();
+}
+function initializeUpdater() {
+    if (!window.devWebUpdater) return;
+    window.devWebUpdater.onStatus(payload => {
+        setUpdaterStatus(payload.message);
+        updateUpdaterButtons(payload.status);
+    });
+}
