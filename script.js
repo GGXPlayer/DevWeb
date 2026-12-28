@@ -954,6 +954,7 @@ renderProjects();
 renderTabs();
 showPage("home");
 setupTooltips();
+initializeUpdater();
 syncSettingsControls();
 if(!appSettings.tooltips)document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.add("tooltips-disabled"));
 
