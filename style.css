@@ -187,3 +187,10 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 .logo-mark { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,color-mix(in srgb,var(--logo-start) 22%,transparent),color-mix(in srgb,var(--logo-end) 22%,transparent)); color:var(--logo-start); box-shadow:0 4px 16px color-mix(in srgb,var(--logo-start) 30%,transparent); }
 .logo-mark svg { width:23px; height:23px; display:block; }
 #script-tools .card { min-height:145px; }
+
+
+/* Dev Web release pages */
+.release-version{font-size:18px;margin:10px 0 14px;color:var(--release-version-color,#e8ecff)}
+.release-version strong{font-weight:800}
+#recentReleases .release-item{margin:10px 0}
+:root[data-theme="light"] .release-version{color:#202638}
