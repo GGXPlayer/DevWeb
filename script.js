@@ -70,6 +70,30 @@ function resetSettings(){
 }
 
 // Navigation and tab management
+const CREATOR_RESOURCES = [["minecraft-java","Minecraft Java","Game","https://www.minecraft.net/download","https://minecraft.wiki/w/Tutorials/Creating_a_resource_pack","Create a pack folder. Add pack.mcmeta with the format matching your game version. Add assets/minecraft/textures and correctly named PNG textures. Test in Options → Resource Packs. Check the game log and folder names if it does not appear."],["minecraft-bedrock","Minecraft Bedrock","Game","https://www.minecraft.net/download","https://learn.microsoft.com/minecraft/creator/","Create a folder under development_resource_packs for an RP or development_behavior_packs for a BP. Add manifest.json with unique header and module UUIDs. Use resources as the RP module type or data for a BP. Add files in the documented structure. Enable it in a test world and inspect Content Log errors."],["roblox","Roblox Studio","Game","https://create.roblox.com/","https://create.roblox.com/docs","Create a Baseplate project. Use Explorer and Properties to organize objects. Add a Script under ServerScriptService. Start with a small print message and test with Play. Read Output errors before publishing a private test."],["unity","Unity","Engine","https://unity.com/download","https://learn.unity.com/","Install Unity Hub and a supported editor. Create a 2D or 3D project. Add a GameObject to a Scene. Create a C# script and attach it to the object. Press Play and inspect the Console."],["unreal","Unreal Engine","Engine","https://www.unrealengine.com/download","https://dev.epicgames.com/documentation/en-us/unreal-engine","Install Epic Games Launcher and Unreal Engine. Start with a Games template. Add an Actor to a level. Open its Blueprint and connect an event to an action. Play in editor and inspect errors."],["godot","Godot","Engine","https://godotengine.org/download","https://docs.godotengine.org/en/stable/getting_started/step_by_step/","Create a project. Make a 2D scene with a Node2D root. Add a Sprite2D child. Attach a GDScript and write a small movement script. Run the scene and check the debugger."],["gdevelop","GDevelop","Engine","https://gdevelop.io/download","https://wiki.gdevelop.io/gdevelop5/","Create a project from a template. Add a scene and sprite. Open the Events editor. Add a condition and action, such as a key press that moves the player. Preview and adjust the logic."],["construct","Construct","Engine","https://www.construct.net/en/make-games/download","https://www.construct.net/en/tutorials","Create a project. Add a Sprite and animation. Add keyboard or platform behaviour. Use an Event Sheet for input and collisions. Preview and use the debugger."],["vscode","Visual Studio Code","Creator tool","https://code.visualstudio.com/download","https://code.visualstudio.com/docs","Open a project folder. Create a file with the right extension. Install only trusted extensions you need. Use the terminal and Problems panel. Save and use source control to track changes."],["chatgpt","ChatGPT","Creator tool","https://chatgpt.com/","https://help.openai.com/","Describe the project and desired result. Share a small code sample and exact error. Ask for an explanation before applying a change. Test suggestions in your project. Never paste passwords or private keys."],["claude","Claude","Creator tool","https://claude.ai/","https://docs.anthropic.com/","Explain your goal and language or engine. Provide a small example and expected behaviour. Ask for a step-by-step explanation. Verify against current docs and test it. Keep private credentials out of prompts."],["blender","Blender","Creator tool","https://www.blender.org/download/","https://docs.blender.org/manual/en/latest/","Start with a General project. Learn viewport navigation and selection. Add and edit a simple mesh. Apply materials and lighting. Export a format supported by your game engine."]];
+const LANGUAGE_TUTORIALS = {"javascript":["JavaScript","Create index.html and script.js, link the script, use const and let, write reusable functions, respond to button clicks, then inspect browser developer tools for errors.","const message = 'Hello, world!';\nfunction greet(name) {\n  return 'Hello, ' + name + '!';\n}\nconsole.log(greet('Creator'));"],"python":["Python","Install Python, create main.py, use print for output, store values in variables, add if/else and loops, then run the file in a terminal and read any traceback.","name = 'Creator'\nfor step in range(1, 4):\n    print(step, 'Hello', name)"],"htmlcss":["HTML & CSS","Create index.html and style.css, add semantic page structure, link the stylesheet in head, use CSS for spacing and layout, then test different browser widths.","<main class=\"welcome\">\n  <h1>My first page</h1>\n  <p>Made with HTML and CSS.</p>\n</main>"],"java":["Java","Install a JDK, create Main.java, define class Main and a main method, compile with javac Main.java, run with java Main, then add methods to separate tasks.","public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"Hello, creator!\");\n  }\n}"],"lua":["Lua","Create main.lua, use local variables, write functions for reusable actions, use tables to group values, run the script and check the first reported error.","local function greet(name)\n  print('Hello, ' .. name)\nend\ngreet('Creator')"],"cpp":["C++","Install a compiler, create main.cpp, include needed standard headers, start with int main, compile using a modern C++ standard and fix the first compiler error first.","#include <iostream>\nint main() {\n  std::cout << \"Hello, creator!\\n\";\n  return 0;\n}"],"csharp":["C#","Install .NET or your engine's C# tools, create a project, learn variables and methods, attach scripts to objects in Unity, inspect the Console and match APIs to your engine version.","using System;\nclass Program {\n  static void Main() {\n    Console.WriteLine(\"Hello, creator!\");\n  }\n}"],"json":["JSON & YAML","Use JSON for structured data and YAML for configuration. JSON strings use double quotes and do not allow comments or trailing commas. Validate nesting and check the schema required by the tool.","{\n  \"name\": \"Starter Project\",\n  \"version\": [1, 0, 0],\n  \"enabled\": true\n}"]};
+
+function openCreatorResource(id){
+ const item=CREATOR_RESOURCES.find(x=>x[0]===id);if(!item)return;
+ const host=document.getElementById("creatorDetailContent");host.innerHTML="";
+ const type=document.createElement("p");type.className="eyebrow";type.textContent=item[2];
+ const h=document.createElement("h1");h.textContent=item[1];
+ const panel=document.createElement("div");panel.className="panel";
+ const row=document.createElement("div");row.className="button-row";
+ [[item[3],"Open official download"],[item[4],"Official learning docs"]].forEach(spec=>{const a=document.createElement("a");a.className="download-pill";a.href=spec[0];a.target="_blank";a.rel="noopener noreferrer";a.textContent=spec[1];row.append(a);});
+ const title=document.createElement("h2");title.textContent="Beginner tutorial";
+ const list=document.createElement("ol");item[5].split(". ").forEach(step=>{const li=document.createElement("li");li.textContent=step;list.append(li);});
+ panel.append(title,list,row);host.append(type,h,panel);openTool("creator-detail");
+}
+function openTutorial(id){
+ const item=LANGUAGE_TUTORIALS[id];if(!item)return;const host=document.getElementById("tutorialDetailContent");host.innerHTML="";
+ const panel=document.createElement("div");panel.className="panel";
+ const h=document.createElement("h1");h.textContent=item[0]+" tutorial";
+ const p=document.createElement("p");p.textContent=item[1];
+ const code=document.createElement("pre");code.className="tutorial-code";code.textContent=item[2];
+ panel.append(h,p,code);host.append(panel);openTool("tutorial-detail");
+}
+
 function goHome() { showPage("home"); }
 
 function openTool(tool) {
@@ -104,6 +128,7 @@ function renderTabs() {
             runner: "Runner",
             releases: "Releases",
             minecraft: "Minecraft Tools",
+            "game-creator": "Game Creator", tutorials: "Tutorials", "creator-detail": "Creator Guide", "tutorial-detail": "Tutorial",
             toolbox: "Developer Toolbox",
             about: "About Dev Web",
             settings: "Settings"
@@ -579,14 +604,14 @@ function setupTooltips() {
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const candidates = [
+      { name: "top", x: centerX - width / 2, y: rect.top - height - gap },
       { name: "bottom", x: centerX - width / 2, y: rect.bottom + gap },
-      { name: "bottom-right", x: rect.right + gap, y: rect.bottom + gap },
-      { name: "bottom-left", x: rect.left - width - gap, y: rect.bottom + gap },
-      { name: "right", x: rect.right + gap, y: centerY - height / 2 },
-      { name: "left", x: rect.left - width - gap, y: centerY - height / 2 },
       { name: "top-right", x: rect.right + gap, y: rect.top - height - gap },
       { name: "top-left", x: rect.left - width - gap, y: rect.top - height - gap },
-      { name: "top", x: centerX - width / 2, y: rect.top - height - gap }
+      { name: "right", x: rect.right + gap, y: centerY - height / 2 },
+      { name: "left", x: rect.left - width - gap, y: centerY - height / 2 },
+      { name: "bottom-right", x: rect.right + gap, y: rect.bottom + gap },
+      { name: "bottom-left", x: rect.left - width - gap, y: rect.bottom + gap }
     ];
 
     const targetAncestors = new Set();
