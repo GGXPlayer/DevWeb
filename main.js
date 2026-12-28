@@ -172,7 +172,16 @@ ipcMain.on("devweb-window:theme", (_event, theme) => {
     const palettes = {
         light: { color: "#ffffff", symbolColor: "#202638" },
         dark: { color: "#20232a", symbolColor: "#eeeeee" },
-        neon: { color: "#211a3b", symbolColor: "#f3efff" }
+        neon: { color: "#211a3b", symbolColor: "#f3efff" },
+        red: { color: "#321b25", symbolColor: "#ffe4e6" },
+        orange: { color: "#352318", symbolColor: "#ffedd5" },
+        yellow: { color: "#332d17", symbolColor: "#fef9c3" },
+        green: { color: "#183025", symbolColor: "#dcfce7" },
+        "light-green": { color: "#26311d", symbolColor: "#ecfccb" },
+        blue: { color: "#182846", symbolColor: "#dbeafe" },
+        "light-blue": { color: "#183044", symbolColor: "#e0f2fe" },
+        purple: { color: "#2c1d3e", symbolColor: "#f3e8ff" },
+        magenta: { color: "#351b31", symbolColor: "#fce7f3" }
     };
     const palette = palettes[theme] || palettes.dark;
     mainWindow.setTitleBarOverlay({ ...palette, height: 34 });
