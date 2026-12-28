@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
+const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -136,14 +137,36 @@ async function installUpdate() {
         return { status: "error", message: "Download the update before installing it." };
     }
     const installer = downloadedInstaller;
-    const openError = await shell.openPath(installer);
-    if (openError) {
-        sendUpdaterStatus("error", "Could not start the installer: " + openError);
-        return { status: "error", message: openError };
-    }
-    sendUpdaterStatus("installing", "The installer is opening. Follow its prompts to finish updating Dev Web.");
-    setTimeout(() => app.quit(), 700);
-    return { status: "installing" };
+
+    // Launch the NSIS installer in silent mode. Waiting for the spawn event
+    // before quitting prevents the installer and the running app from racing
+    // each other while Windows replaces application files.
+    return await new Promise(resolve => {
+        let settled = false;
+        const child = spawn(installer, ["/S"], {
+            detached: true,
+            stdio: "ignore",
+            windowsHide: true
+        });
+
+        child.once("error", error => {
+            if (settled) return;
+            settled = true;
+            sendUpdaterStatus("error", "Could not start the update installer: " + error.message);
+            resolve({ status: "error", message: error.message });
+        });
+
+        child.once("spawn", () => {
+            if (settled) return;
+            settled = true;
+            sendUpdaterStatus("installing", "Dev Web is closing. The update will install automatically and reopen the app when finished.");
+            child.unref();
+            // Give Windows the process handle, then exit so NSIS can safely
+            // replace files. electron-builder's runAfterFinish relaunches it.
+            setTimeout(() => app.quit(), 300);
+            resolve({ status: "installing" });
+        });
+    });
 }
 
 function createWindow() {
