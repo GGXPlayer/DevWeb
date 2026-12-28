@@ -38,6 +38,17 @@ const suggestionBox = document.getElementById("suggestions");
 let matches = [];
 let selected = 0;
 
+// Browser settings are stored locally in this browser only.
+const defaultSettings={theme:"system",tooltips:true,fontSize:14,tabSize:4,wordWrap:false,autocomplete:true};
+let appSettings={...defaultSettings};
+try{appSettings={...defaultSettings,...JSON.parse(localStorage.getItem("devWebWebSettings")||"{}")};}catch{}
+function saveSettings(){localStorage.setItem("devWebWebSettings",JSON.stringify(appSettings));}
+function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;}
+function applyEditorSettings(){["code","debugCode"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.fontSize=appSettings.fontSize+"px";el.style.tabSize=appSettings.tabSize;el.style.whiteSpace=appSettings.wordWrap?"pre-wrap":"pre";el.style.overflowX=appSettings.wordWrap?"hidden":"auto";});}
+function syncSettingsControls(){const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete"};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});}
+function updateSetting(key,value){if(!(key in defaultSettings))return;appSettings[key]=value;saveSettings();applyTheme();applyEditorSettings();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!appSettings.tooltips));}
+function resetSettings(){appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));}
+
 // Navigation and tab management
 function goHome() { showPage("home"); }
 
@@ -76,7 +87,8 @@ function renderTabs() {
             "all-releases": "All Releases",
             minecraft: "Minecraft Tools",
             toolbox: "Developer Toolbox",
-            about: "About Dev Web"
+            about: "About Dev Web",
+            settings: "Settings"
         };
         name.textContent = websiteTabs[tab] ? websiteTabs[tab].name : (tabNames[tab] || tab);
         const close = document.createElement("span");
@@ -615,6 +627,7 @@ function makePackTree() {
 }
 
 // Start up
+applyTheme();applyEditorSettings();syncSettingsControls();if(window.matchMedia)window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(appSettings.theme==='system')applyTheme();});
 renderProjects();
 renderTabs();
 showPage("home");
