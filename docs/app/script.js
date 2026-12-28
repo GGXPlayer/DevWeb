@@ -45,10 +45,11 @@ try{appSettings={...defaultSettings,...JSON.parse(localStorage.getItem("devWebWe
 function saveSettings(){localStorage.setItem("devWebWebSettings",JSON.stringify(appSettings));}
 function updateBrandIcon(){
   const link=document.querySelector('link[rel="icon"]');if(!link)return;
-  const dark=document.documentElement.dataset.theme!=="light";
-  const a=dark?"#a855f7":"#5865f2",b=dark?"#22d3ee":"#25b99a";
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#101326"/><path d="M23 10h18M27 10v16L13 49c-3 5 1 10 7 10h24c6 0 10-5 7-10L37 26V10M18 46h28" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  link.href="data:image/svg+xml,"+encodeURIComponent(svg);
+  const theme=document.documentElement.dataset.theme;
+  const start=theme==="light"?"#5865f2":"#b66cff";
+  const end=theme==="light"?"#25b99a":"#38d9ff";
+  const svg="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"${start}\"/><stop offset=\"1\" stop-color=\"${end}\"/></linearGradient></defs><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#101326\"/><path d=\"M10 27C15 12 28 6 42 9c5 1 9 3 12 7\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"27\" r=\"6.5\" fill=\"url(#g)\"/><path d=\"M17 55c1.5-10.5 7-16 15-16s13.5 5.5 15 16\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4.5\" stroke-linecap=\"round\"/></svg>";
+  link.href="data:image/svg+xml,"+encodeURIComponent(svg.replace("#b66cff",start).replace("#38d9ff",end));
 }
 function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;if(appSettings.theme==="neon")appSettings.theme="dark";document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
   updateBrandIcon();}
@@ -92,7 +93,7 @@ function openTutorial(id){
 function goHome() { showPage("home"); }
 
 function openTool(tool) {
-    if (document.documentElement.classList.contains("web-build") && tool === "minecraft") { openCreatorResource("minecraft-bedrock"); return; }
+    if (tool === "minecraft") tool = "game-creator";
     if (!openTabs.includes(tool)) openTabs.push(tool);
     showPage(tool);
 }
