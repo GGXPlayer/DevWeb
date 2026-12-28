@@ -194,3 +194,12 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 .release-version strong{font-weight:800}
 #recentReleases .release-item{margin:10px 0}
 :root[data-theme="light"] .release-version{color:#202638}
+
+/* Theme-aware person-under-arc Dev Web mark */
+:root{--logo-start:#a855f7;--logo-end:#22d3ee}
+:root[data-theme="light"]{--logo-start:#5865f2;--logo-end:#25b99a}
+:root[data-theme="neon"]{--logo-start:#c084fc;--logo-end:#67e8f9}
+.logo-mark{background:linear-gradient(135deg,color-mix(in srgb,var(--logo-start) 24%,transparent),color-mix(in srgb,var(--logo-end) 24%,transparent));box-shadow:0 0 15px color-mix(in srgb,var(--logo-start) 36%,transparent)}
+:root[data-theme="neon"] .logo-mark{background:linear-gradient(135deg,#9b5de5,#36cfff);box-shadow:0 0 18px #55cfff77,0 0 12px #b66cff66}
+.minecraft-tools-panel{margin-top:18px}
+.minecraft-tool-grid{margin-top:14px}
