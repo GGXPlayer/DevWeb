@@ -21,6 +21,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "build/icon.svg",
       "target": [
         "nsis",
         "portable"
@@ -31,11 +32,13 @@
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
+      "icon": "build/icon.svg",
       "target": [
         "dmg"
       ]
     },
     "linux": {
+      "icon": "build/icon.svg",
       "target": [
         "AppImage",
         "deb"
