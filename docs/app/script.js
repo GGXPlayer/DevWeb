@@ -50,12 +50,12 @@ function updateBrandIcon(){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#101326"/><path d="M23 10h18M27 10v16L13 49c-3 5 1 10 7 10h24c6 0 10-5 7-10L37 26V10M18 46h28" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   link.href="data:image/svg+xml,"+encodeURIComponent(svg);
 }
-function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
+function applyTheme(){const light=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;if(appSettings.theme==="neon")appSettings.theme="dark";document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
   updateBrandIcon();}
 if(window.matchMedia){const systemTheme=window.matchMedia("(prefers-color-scheme: light)");const refreshSystemTheme=()=>{if(appSettings.theme==="system")applyTheme();};if(systemTheme.addEventListener)systemTheme.addEventListener("change",refreshSystemTheme);else if(systemTheme.addListener)systemTheme.addListener(refreshSystemTheme);}
 function applyEditorSettings(){["code","debugCode"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.fontSize=appSettings.fontSize+"px";el.style.tabSize=appSettings.tabSize;el.style.whiteSpace=appSettings.wordWrap?"pre-wrap":"pre";el.style.overflowX=appSettings.wordWrap?"hidden":"auto";});}
 function syncSettingsControls(){const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete"};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});}
-function updateSetting(key,value){if(!(key in defaultSettings))return;appSettings[key]=value;saveSettings();applyTheme();applyEditorSettings();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!appSettings.tooltips));}
+function updateSetting(key,value){if(!(key in defaultSettings))return;if(key==="theme"&&value==="neon")value="dark";appSettings[key]=value;saveSettings();applyTheme();applyEditorSettings();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!appSettings.tooltips));}
 function resetSettings(){appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));}
 
 // Navigation and tab management
@@ -75,7 +75,7 @@ function openCreatorResource(id){
  panel.append(title,list,row);
  if(document.documentElement.classList.contains("web-build") && id.startsWith("minecraft-")){
   const note=document.createElement("p");note.className="muted";note.textContent="The learning guide and official documentation are available here. Dev Web's interactive Minecraft pack generators are desktop-only.";
-  const release=document.createElement("a");release.href="https://github.com/GGXPlayer/DevWeb/releases";release.target="_blank";release.rel="noopener noreferrer";release.textContent="Get the desktop app";
+  const release=document.createElement("a");release.href="#";release.textContent="Get the desktop app";release.addEventListener("click",event=>{event.preventDefault();openTool("releases");});
   panel.append(note,release);
  }
  host.append(type,h,panel);openTool("creator-detail");
