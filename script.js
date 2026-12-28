@@ -54,7 +54,11 @@ function updateBrandIcon(){
 }
 function applyTheme(){
   const light=window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-  document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
+  const legacy={red:"r",orange:"o",yellow:"y",green:"g","light-green":"g","light green":"g",blue:"b","light-blue":"nb","light blue":"nb",purple:"p",magenta:"m"};
+  const selected=legacy[appSettings.theme]||appSettings.theme;
+  const supported=new Set(["system","dark","light","neon","r","o","y","g","ng","nb","b","db","p","m","mp","cp","flames","ocean","grass","cherry-bloom"]);
+  const theme=supported.has(selected)?selected:"system";
+  document.documentElement.dataset.theme=theme==="system"?(light?"light":"dark"):theme;
   updateBrandIcon();
   if(window.devWebUpdater && typeof window.devWebUpdater.setWindowTheme === "function") window.devWebUpdater.setWindowTheme(document.documentElement.dataset.theme);
 }
