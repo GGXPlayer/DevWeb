@@ -28,23 +28,7 @@
 </div>
 
 <main>
-<section id="home" class="page active">
-    <h1>Welcome to Dev Web</h1>
-    <p class="muted">A browser-based coding workspace for experimenting, editing and checking code.</p>
-
-    <div class="panel">
-        <h2>Create something</h2><div class="button-row"><button onclick="openTool(&quot;script-tools&quot;)">⌨ Script Tools</button><button onclick="openTool(&quot;tutorials&quot;)">📘 Tutorials</button><button class="secondary" onclick="openTool(&quot;game-creator&quot;)">🎮 Game Creator</button></div>
-
-    <div class="panel">
-        <h2>Releases</h2>
-        <p class="muted">See the latest version, release notes and desktop downloads.</p>
-        <button onclick="openTool('releases')">View releases</button>
-    </div>
-
-    <div class="panel"><h2>Web build limitations</h2><p class="muted">The browser version is designed for quick testing. Saving projects and the built-in website browser are available only in the desktop app.</p><p><a href="#" onclick="openTool('releases');return false;">Get the desktop version</a> to see downloads and version information inside Dev Web.</p></div>
-
-    <div class="panel"><h2>Developer toolbox</h2><p class="muted">Extra helpers for Minecraft creators and everyday coding.</p><div class="button-row"><button data-tooltip="Open JSON, UUID, command and colour utilities" onclick="openTool(&quot;toolbox&quot;)">🧰 Open toolbox</button><button class="secondary" onclick="openTool(&quot;minecraft&quot;)">⛏ Minecraft tools</button><button class="secondary" onclick="openTool(&quot;about&quot;)">ℹ About</button></div></div><div class="panel"><h2>Developer resources</h2><p class="muted">Tools and information for creating Minecraft mods, resource packs and add-ons.</p><div class="button-row"><button data-tooltip="Open practical Minecraft development utilities" onclick="openTool('minecraft')">⛏ Minecraft tools</button><button class="secondary" data-tooltip="View project information, links and build details" onclick="openTool('about')">ℹ About Dev Web</button></div></div>
-</section>
+<section id="home" class="page active"><div class="home-heading-row"><div><h1>Welcome to Dev Web</h1><p class="muted">Your personal development workspace.</p></div><div id="homeClock" class="home-clock" aria-label="Current time"><span id="clockDigital">--:--:--</span><span id="clockAnalog" hidden></span></div></div><div class="home-shortcuts panel"><div><p class="eyebrow">EXPLORE</p><h2>Learn and create games</h2><p class="muted">Jump straight into guided lessons or your game-making workspace.</p></div><div class="button-row"><button onclick="openTool('tutorials')">📘 Tutorials</button><button class="secondary" onclick="openTool('game-creator')">🎮 Game Creator</button></div></div><div class="panel create-panel"><h2>Create something</h2><p class="muted">Open a focused workspace and start building.</p><div class="button-row"><button onclick="openTool('script-tools')">⌨ Script Tools</button><button class="secondary" onclick="openTool('toolbox')">🧰 Developer Toolbox</button></div></div><div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Web version</h2><p class="muted">Use the online workspace to explore tools and tutorials. Project saving and the built-in website browser are available in the desktop app.</p><a href="#" onclick="openTool('releases');return false;">View desktop downloads</a></div><div class="home-footer-actions"><button class="secondary" onclick="openTool('releases')">⬇ Desktop releases</button><button class="secondary" onclick="openTool('about')">ℹ About Dev Web</button></div></section>
 
 <section id="releases" class="page">
     <h1>Dev Web Downloads</h1>
@@ -163,7 +147,7 @@
 </section>
 <section id="about" class="page">
   <h1>About Dev Web</h1>
-  <div class="panel"><h2>Dev Web</h2><p>A compact development workspace for writing, checking and experimenting with code, including starter utilities for Minecraft creators.</p><p class="muted">App version: <strong>1.1.2</strong> · Build: <strong>1.1.2</strong></p></div>
+  <div class="panel"><h2>Dev Web</h2><p>A compact development workspace for writing, checking and experimenting with code, including starter utilities for Minecraft creators.</p><p class="muted">App version: <strong>1.1.8</strong> · Build: <strong>1.1.8</strong> · Creator: <strong>GGXPlayer</strong></p></div>
   <div class="panel"><h2>PSMania links</h2>
     <ul class="about-links">
       <li><a href="https://www.youtube.com/@PSManiaNet" target="_blank" rel="noopener noreferrer">YouTube — PSManiaNet</a></li>
@@ -176,9 +160,9 @@
 </section>
 <section id="settings" class="page">
 <div class="settings-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Personalise the Dev Web browser workspace.</p></div><div class="settings-icon">⚙</div></div>
-<div class="panel settings-panel"><h2>Appearance</h2><label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option></select><label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful tooltips</label></div>
+<div class="panel settings-panel"><h2>Appearance</h2><label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="light-green">Light green</option><option value="blue">Blue</option><option value="light-blue">Light blue</option><option value="purple">Purple</option><option value="magenta">Magenta</option></select><label for="clockModeSetting">Clock style</label><select id="clockModeSetting" class="settings-control" onchange="updateSetting('clockMode',this.value)"><option value="digital">Digital (default)</option><option value="analog">Analog</option></select><label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful tooltips</label></div>
 <div class="panel settings-panel"><h2>Editor</h2><label for="fontSizeSetting">Editor font size</label><select id="fontSizeSetting" class="settings-control" onchange="updateSetting('fontSize',Number(this.value))"><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option></select><label for="tabSizeSetting">Indent size</label><select id="tabSizeSetting" class="settings-control" onchange="updateSetting('tabSize',Number(this.value))"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select><label class="setting-check"><input id="wordWrapSetting" type="checkbox" onchange="updateSetting('wordWrap',this.checked)"> Wrap long lines</label><label class="setting-check"><input id="autocompleteSetting" type="checkbox" onchange="updateSetting('autocomplete',this.checked)"> Enable code suggestions</label></div>
-<p class="muted">Web settings are saved in this browser. Desktop-only features remain in the installed app.</p><button class="secondary" onclick="resetSettings()">Restore defaults</button>
+<p class="muted">Web settings are saved in this browser. In-app desktop updates are available in the installed Windows app under About Dev Web.</p><button class="secondary" onclick="resetSettings()">Restore defaults</button>
 </section></main>
 <script src="script.js"></script>
 </body>
