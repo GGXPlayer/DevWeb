@@ -6,6 +6,9 @@ const allowedStatuses = new Set([
 ]);
 
 contextBridge.exposeInMainWorld("devWebUpdater", {
+    setWindowTheme: theme => {
+        if (["light", "dark", "neon"].includes(theme)) ipcRenderer.send("devweb-window:theme", theme);
+    },
     checkForUpdates: () => ipcRenderer.invoke("devweb-updater:check"),
     downloadUpdate: () => ipcRenderer.invoke("devweb-updater:download"),
     installUpdate: () => ipcRenderer.invoke("devweb-updater:install"),
