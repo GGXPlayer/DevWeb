@@ -203,3 +203,7 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 :root[data-theme="neon"] .logo-mark{background:linear-gradient(135deg,#9b5de5,#36cfff);box-shadow:0 0 18px #55cfff77,0 0 12px #b66cff66}
 .minecraft-tools-panel{margin-top:18px}
 .minecraft-tool-grid{margin-top:14px}
+
+/* Desktop native titlebar overlay: keep the app header draggable while controls remain interactive. */
+body:not(.web-build) header { -webkit-app-region: drag; padding-right: 150px; }
+body:not(.web-build) header button, body:not(.web-build) header a, body:not(.web-build) header input, body:not(.web-build) header select, body:not(.web-build) header .tab, body:not(.web-build) header .logo { -webkit-app-region: no-drag; }
