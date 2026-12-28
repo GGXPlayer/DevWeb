@@ -56,6 +56,7 @@ function applyTheme(){
   const light=window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
   updateBrandIcon();
+  if(window.devWebUpdater && typeof window.devWebUpdater.setWindowTheme === "function") window.devWebUpdater.setWindowTheme(document.documentElement.dataset.theme);
 }
 if(window.matchMedia){const systemTheme=window.matchMedia("(prefers-color-scheme: light)");const refreshSystemTheme=()=>{if(appSettings.theme==="system")applyTheme();};if(systemTheme.addEventListener)systemTheme.addEventListener("change",refreshSystemTheme);else if(systemTheme.addListener)systemTheme.addListener(refreshSystemTheme);}
 function applyEditorSettings(){
