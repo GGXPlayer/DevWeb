@@ -154,3 +154,28 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
   pointer-events:none;
 }
 .tooltips-disabled .dev-tooltip { display:none!important; }
+
+
+/* System-aware light theme and creator pages */
+:root[data-theme="light"]{color-scheme:light;--panel-glass:rgba(255,255,255,.95);color:#202638}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 12% 0%,#dce6ff,transparent 40%),#f3f5fa;color:#202638}
+:root[data-theme="light"] header,:root[data-theme="light"] #languageBar{background:#fff;border-color:#d8deea;color:#202638}
+:root[data-theme="light"] .panel{background:#fff;border-color:#dce2ed}
+:root[data-theme="light"] .card,:root[data-theme="light"] .tab{background:#f4f6fb;border-color:#d9e0ec;color:#202638}
+:root[data-theme="light"] .tab.active{background:#e2e9ff}
+:root[data-theme="light"] .muted{color:#647087}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea,:root[data-theme="light"] .tool-field,:root[data-theme="light"] .settings-control,:root[data-theme="light"] .browser-address{background:#fff;color:#202638;border-color:#cbd4e2}
+:root[data-theme="light"] .output,:root[data-theme="light"] .tool-output{background:#f4f6fa;color:#24543a;border:1px solid #d5dce8}
+:root[data-theme="light"] .logo-mark{background:#e7edff;color:#4c5ec4;box-shadow:none}
+:root[data-theme="light"] .toolbox-heading{background:linear-gradient(115deg,#e8edff,#e4f7f5,#fff);border-color:#d7deef}
+:root[data-theme="light"] .eyebrow{color:#5265bb}
+:root[data-theme="light"] .about-links a,:root[data-theme="light"] .panel a{color:#425cc4}
+:root[data-theme="light"] button.secondary{background:#e6eaf2;color:#27334a}
+:root[data-theme="light"] .dev-tooltip{background:#fff;color:#202638;border-color:#cbd4e2}
+.grass-block{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px;background:linear-gradient(#55ad4e 0 32%,#9b7044 32% 100%);color:#e9f7d4;font-size:18px;vertical-align:middle;border:2px solid #47783b}
+.download-pill{display:inline-flex;align-items:center;padding:10px 15px;border-radius:8px;background:#5865f2;color:#fff;text-decoration:none;font-weight:600}
+.download-pill:hover{filter:brightness(1.1)}
+.tutorial-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;color:#d9e8ff;border-radius:9px;padding:16px;line-height:1.55;overflow:auto}
+:root[data-theme="light"] .tutorial-code{background:#edf1f8;color:#23324a}
+#creator-detail ol{line-height:1.8;padding-left:24px}
+.web-build .desktop-only{display:none!important}
