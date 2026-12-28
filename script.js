@@ -988,3 +988,24 @@ function initializeUpdater() {
         updateUpdaterButtons(payload.status);
     });
 }
+
+
+// Small home-screen Easter egg.
+function launchConfetti(){
+  const colors=["#7785ff","#25b99a","#ffca66","#ff6b9a","#67e8f9","#b66cff"];
+  const layer=document.createElement("div");
+  layer.className="confetti-layer";
+  layer.setAttribute("aria-hidden","true");
+  for(let i=0;i<48;i++){
+    const piece=document.createElement("span");
+    piece.className="confetti-piece";
+    piece.style.left=(Math.random()*100)+"%";
+    piece.style.background=colors[i%colors.length];
+    piece.style.setProperty("--fall", (650+Math.random()*850)+"ms");
+    piece.style.setProperty("--drift", (Math.random()*180-90)+"px");
+    piece.style.setProperty("--spin", (Math.random()*720-360)+"deg");
+    layer.appendChild(piece);
+  }
+  document.body.appendChild(layer);
+  window.setTimeout(()=>layer.remove(),1700);
+}
