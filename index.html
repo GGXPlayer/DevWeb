@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-    <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark">⚗</span> Dev Web</div>
+    <div class="logo" data-tooltip="Return to the Dev Web home screen" onclick="goHome()"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 24C16 9 24 4 32 4s16 5 22 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="27" r="8" fill="currentColor"/><path d="M16 57c2-14 7-21 16-21s14 7 16 21" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span> Dev Web</div>
     <div id="tabs"></div>
     <button id="addTab" onclick="goHome()" title="Home">+</button>
     <button id="settingsButton" onclick="openTool('settings')" title="Settings" aria-label="Open settings">⚙</button>
@@ -131,7 +131,7 @@
 <section id="settings" class="page">
   <div class="settings-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Make Dev Web feel right for your workspace.</p></div><div class="settings-icon">⚙</div></div>
   <div class="panel settings-panel"><h2>Appearance</h2><p class="muted">Choose how Dev Web looks.</p>
-    <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option></select>
+    <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="neon">Midnight Neon (purple &amp; blue)</option><option value="light">Light</option></select>
     <label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful button tooltips</label>
   </div>
   <div class="panel settings-panel"><h2>Editor</h2>
