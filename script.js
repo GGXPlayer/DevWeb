@@ -540,12 +540,89 @@ function sendMcOutputToEditor() {
   openTool("editor");
 }
 function setupTooltips() {
-  document.querySelectorAll("button, .card, .logo, #addTab").forEach(el=>{
-    if(!el.dataset.tooltip){
-      const label=(el.getAttribute("aria-label")||el.innerText||el.title||"").trim().replace(/\s+/g," ");
-      if(label) el.dataset.tooltip=label.length>90?label.slice(0,87)+"…":label;
+  const selector = "button, .card, .logo, #addTab";
+  document.querySelectorAll(selector).forEach(el => {
+    if (!el.dataset.tooltip) {
+      const label = (el.getAttribute("aria-label") || el.innerText || el.title || "").trim().replace(/\s+/g, " ");
+      if (label) el.dataset.tooltip = label.length > 90 ? label.slice(0, 87) + "…" : label;
     }
   });
+
+  if (document.documentElement.dataset.smartTooltipsReady === "true") return;
+  document.documentElement.dataset.smartTooltipsReady = "true";
+
+  const tip = document.createElement("div");
+  tip.className = "dev-tooltip";
+  tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
+  let activeTarget = null;
+
+  function placeTooltip(target) {
+    const gap = 10;
+    const margin = 8;
+    const rect = target.getBoundingClientRect();
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    tip.style.visibility = "hidden";
+    tip.style.display = "block";
+    const width = tip.offsetWidth;
+    const height = tip.offsetHeight;
+    const candidates = [
+      { x: rect.left + rect.width / 2 - width / 2, y: rect.bottom + gap },
+      { x: rect.right + gap, y: rect.bottom - height * 0.35 },
+      { x: rect.left - width - gap, y: rect.bottom - height * 0.35 },
+      { x: rect.right + gap, y: rect.top + rect.height / 2 - height / 2 },
+      { x: rect.left - width - gap, y: rect.top + rect.height / 2 - height / 2 },
+      { x: rect.left + rect.width / 2 - width / 2, y: rect.top - height - gap }
+    ];
+    const fits = p => p.x >= margin && p.y >= margin &&
+      p.x + width <= window.innerWidth - margin &&
+      p.y + height <= window.innerHeight - margin;
+    let chosen = candidates.find(fits);
+    if (!chosen) {
+      chosen = {
+        x: Math.max(margin, Math.min(window.innerWidth - width - margin, candidates[0].x)),
+        y: Math.max(margin, Math.min(window.innerHeight - height - margin, candidates[0].y))
+      };
+    }
+    tip.style.left = chosen.x + "px";
+    tip.style.top = chosen.y + "px";
+    tip.style.visibility = "visible";
+  }
+
+  function showTooltip(target) {
+    if (!target || !target.dataset.tooltip || document.documentElement.classList.contains("tooltips-disabled")) return;
+    activeTarget = target;
+    tip.textContent = target.dataset.tooltip;
+    tip.style.display = "block";
+    requestAnimationFrame(() => {
+      if (activeTarget === target) placeTooltip(target);
+    });
+  }
+  function hideTooltip(target) {
+    if (target && activeTarget !== target) return;
+    activeTarget = null;
+    tip.style.display = "none";
+  }
+
+  document.addEventListener("pointerover", event => {
+    const target = event.target.closest && event.target.closest(selector + ", [data-tooltip]");
+    if (target && target.dataset.tooltip && target !== activeTarget) showTooltip(target);
+  });
+  document.addEventListener("pointerout", event => {
+    const target = event.target.closest && event.target.closest("[data-tooltip]");
+    if (target && !target.contains(event.relatedTarget)) hideTooltip(target);
+  });
+  document.addEventListener("focusin", event => {
+    const target = event.target.closest && event.target.closest("[data-tooltip]");
+    if (target) showTooltip(target);
+  });
+  document.addEventListener("focusout", event => {
+    const target = event.target.closest && event.target.closest("[data-tooltip]");
+    if (target) hideTooltip(target);
+  });
+  window.addEventListener("resize", () => activeTarget && placeTooltip(activeTarget));
+  window.addEventListener("scroll", () => activeTarget && placeTooltip(activeTarget), true);
 }
 
 
