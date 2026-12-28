@@ -152,7 +152,12 @@
   </div>
   <p class="muted">Build information is updated with the app's release version.</p>
 </section>
-</main>
+<section id="settings" class="page">
+<div class="settings-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Personalise the Dev Web browser workspace.</p></div><div class="settings-icon">⚙</div></div>
+<div class="panel settings-panel"><h2>Appearance</h2><label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="neon">Midnight Neon (purple &amp; blue)</option><option value="light">Light</option></select><label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful tooltips</label></div>
+<div class="panel settings-panel"><h2>Editor</h2><label for="fontSizeSetting">Editor font size</label><select id="fontSizeSetting" class="settings-control" onchange="updateSetting('fontSize',Number(this.value))"><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option></select><label for="tabSizeSetting">Indent size</label><select id="tabSizeSetting" class="settings-control" onchange="updateSetting('tabSize',Number(this.value))"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select><label class="setting-check"><input id="wordWrapSetting" type="checkbox" onchange="updateSetting('wordWrap',this.checked)"> Wrap long lines</label><label class="setting-check"><input id="autocompleteSetting" type="checkbox" onchange="updateSetting('autocomplete',this.checked)"> Enable code suggestions</label></div>
+<p class="muted">Web settings are saved in this browser. Desktop-only features remain in the installed app.</p><button class="secondary" onclick="resetSettings()">Restore defaults</button>
+</section></main>
 <script src="script.js"></script>
 </body>
 </html>
