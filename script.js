@@ -561,35 +561,91 @@ function setupTooltips() {
     const gap = 10;
     const margin = 8;
     const rect = target.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+
     tip.style.left = "0px";
     tip.style.top = "0px";
+    tip.style.width = "max-content";
+    tip.style.maxWidth = Math.max(80, viewportW - margin * 2) + "px";
+    tip.style.maxHeight = Math.max(60, viewportH - margin * 2) + "px";
+    tip.style.overflowY = "auto";
     tip.style.visibility = "hidden";
     tip.style.display = "block";
-    const width = tip.offsetWidth;
-    const height = tip.offsetHeight;
+
+    const natural = tip.getBoundingClientRect();
+    const width = Math.min(natural.width, viewportW - margin * 2);
+    const height = Math.min(natural.height, viewportH - margin * 2);
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
     const candidates = [
-      { x: rect.left + rect.width / 2 - width / 2, y: rect.bottom + gap },
-      { x: rect.right + gap, y: rect.bottom - height * 0.35 },
-      { x: rect.left - width - gap, y: rect.bottom - height * 0.35 },
-      { x: rect.right + gap, y: rect.top + rect.height / 2 - height / 2 },
-      { x: rect.left - width - gap, y: rect.top + rect.height / 2 - height / 2 },
-      { x: rect.left + rect.width / 2 - width / 2, y: rect.top - height - gap }
+      { name: "bottom", x: centerX - width / 2, y: rect.bottom + gap },
+      { name: "bottom-right", x: rect.right + gap, y: rect.bottom + gap },
+      { name: "bottom-left", x: rect.left - width - gap, y: rect.bottom + gap },
+      { name: "right", x: rect.right + gap, y: centerY - height / 2 },
+      { name: "left", x: rect.left - width - gap, y: centerY - height / 2 },
+      { name: "top-right", x: rect.right + gap, y: rect.top - height - gap },
+      { name: "top-left", x: rect.left - width - gap, y: rect.top - height - gap },
+      { name: "top", x: centerX - width / 2, y: rect.top - height - gap }
     ];
-    const fits = p => p.x >= margin && p.y >= margin &&
-      p.x + width <= window.innerWidth - margin &&
-      p.y + height <= window.innerHeight - margin;
-    let chosen = candidates.find(fits);
-    if (!chosen) {
-      chosen = {
-        x: Math.max(margin, Math.min(window.innerWidth - width - margin, candidates[0].x)),
-        y: Math.max(margin, Math.min(window.innerHeight - height - margin, candidates[0].y))
-      };
+
+    const targetAncestors = new Set();
+    for (let node = target; node; node = node.parentElement) targetAncestors.add(node);
+
+    function fitsViewport(p) {
+      return p.x >= margin && p.y >= margin &&
+        p.x + width <= viewportW - margin &&
+        p.y + height <= viewportH - margin;
     }
-    tip.style.left = chosen.x + "px";
-    tip.style.top = chosen.y + "px";
+
+    // A position is clear only when its sampled points hit the target or
+    // one of the target's own ancestors. Other controls, tabs and views block it.
+    function isUncovered(p) {
+      const points = [
+        [p.x + 3, p.y + 3],
+        [p.x + width / 2, p.y + 3],
+        [p.x + width - 3, p.y + 3],
+        [p.x + 3, p.y + height / 2],
+        [p.x + width / 2, p.y + height / 2],
+        [p.x + width - 3, p.y + height / 2],
+        [p.x + 3, p.y + height - 3],
+        [p.x + width / 2, p.y + height - 3],
+        [p.x + width - 3, p.y + height - 3]
+      ];
+      tip.style.visibility = "hidden";
+      const clear = points.every(([x, y]) => {
+        const hit = document.elementFromPoint(x, y);
+        return !hit || targetAncestors.has(hit);
+      });
+      tip.style.visibility = "visible";
+      return clear;
+    }
+
+    const chosen = candidates.find(p => fitsViewport(p) && isUncovered(p));
+    if (chosen) {
+      tip.style.width = "max-content";
+      tip.style.maxWidth = Math.max(80, viewportW - margin * 2) + "px";
+      tip.style.maxHeight = Math.max(60, viewportH - margin * 2) + "px";
+      tip.style.left = chosen.x + "px";
+      tip.style.top = chosen.y + "px";
+      tip.style.visibility = "visible";
+      return;
+    }
+
+    // If every full-size position is blocked, choose the nearest direction
+    // and resize the tooltip to the free viewport area in that direction.
+    const direction = candidates.find(p => fitsViewport(p)) || candidates[0];
+    const x = Math.max(margin, Math.min(viewportW - margin - 80, direction.x));
+    const y = Math.max(margin, Math.min(viewportH - margin - 60, direction.y));
+    const availableW = Math.max(80, viewportW - margin - x);
+    const availableH = Math.max(60, viewportH - margin - y);
+    tip.style.width = Math.min(260, availableW) + "px";
+    tip.style.maxWidth = Math.min(260, availableW) + "px";
+    tip.style.maxHeight = availableH + "px";
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
     tip.style.visibility = "visible";
   }
-
   function showTooltip(target) {
     if (!target || !target.dataset.tooltip || document.documentElement.classList.contains("tooltips-disabled")) return;
     activeTarget = target;
