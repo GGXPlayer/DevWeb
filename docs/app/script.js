@@ -533,14 +533,28 @@ async function loadReleases() {
             cachedReleases = await response.json();
             const published = cachedReleases.filter(release => !release.draft);
             const stable = published.find(release => !release.prerelease);
-            const preview = published.find(release => release.prerelease);
+            const previous = published.filter(release => !release.prerelease && (!stable || release.tag_name !== stable.tag_name)).slice(0, 2);
+            const versionLine = document.getElementById("latestReleaseVersion");
+            const recent = document.getElementById("recentReleases");
+            if (versionLine) {
+                versionLine.replaceChildren();
+                const strong = document.createElement("strong");
+                strong.textContent = "Latest version: " + (stable ? (stable.tag_name || stable.name || "Unknown") : "Not available");
+                versionLine.appendChild(strong);
+            }
             if (latest) {
                 latest.replaceChildren();
                 if (stable) latest.appendChild(createReleaseCard(stable, true));
                 else renderReleaseMessage(latest, "No stable releases have been published yet.");
             }
+            if (recent) {
+                recent.replaceChildren();
+                if (previous.length) previous.forEach(release => recent.appendChild(createReleaseCard(release, true)));
+                else renderReleaseMessage(recent, "There are no earlier stable releases yet.");
+            }
             if (prerelease) {
                 prerelease.replaceChildren();
+                const preview = published.find(release => release.prerelease);
                 if (preview) prerelease.appendChild(createReleaseCard(preview, true));
                 else renderReleaseMessage(prerelease, "There are no published pre-releases right now.");
             }
