@@ -112,6 +112,7 @@ function renderTabs() {
         div.className = "tab" + (currentTab === tab ? " active" : "");
         const name = document.createElement("span");
         const tabNames = {
+            "script-tools": "Script Tools",
             editor: "Script Editor",
             debugger: "Debugger",
             runner: "Runner",
