@@ -132,3 +132,25 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 .settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.settings-icon{font-size:38px;color:#67e8f9}
 .settings-control{display:block;width:100%;max-width:420px;margin:8px 0 18px;padding:10px;background:#111318;color:#fff;border:1px solid #343943;border-radius:7px}
 .setting-check{display:flex;align-items:center;gap:9px;margin:14px 0}.tooltips-disabled[data-tooltip]::after{display:none}
+
+
+/* Smart tooltips: render above all views and move to available space. */
+[data-tooltip]::after { content:none!important; display:none!important; }
+.dev-tooltip {
+  position:fixed;
+  z-index:2147483647;
+  display:none;
+  width:max-content;
+  max-width:min(260px,calc(100vw - 24px));
+  padding:8px 11px;
+  border:1px solid #555d72;
+  border-radius:8px;
+  background:#080a12;
+  color:#f7f8ff;
+  box-shadow:0 8px 28px #0009;
+  font:400 12px/1.4 "Segoe UI",Arial,sans-serif;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  pointer-events:none;
+}
+.tooltips-disabled .dev-tooltip { display:none!important; }
