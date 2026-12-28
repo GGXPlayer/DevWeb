@@ -117,3 +117,18 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 :root[data-theme="light"] .toolbox-heading,:root[data-theme="light"] .settings-heading{background:linear-gradient(115deg,#e7eaff,#e5f8f2,#fff);border-color:#d5dcf4}
 :root[data-theme="light"] .browser-toolbar{background:#f5f6fa;border-color:#dce0eb}
 @media(max-width:650px){.settings-heading{padding:16px}.settings-icon{width:54px;height:54px}}
+
+/* Dev Web person-under-arc identity and Midnight Neon theme */
+.logo-mark svg{width:30px;height:30px;display:block}.logo-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#271747,#102b42);color:#67e8f9;box-shadow:0 0 18px #22d3ee35}
+:root[data-theme="neon"]{color-scheme:dark;--panel-glass:rgba(28,22,48,.92)}
+:root[data-theme="neon"] body{background:radial-gradient(ellipse at 12% 0%,#8b5cf633,transparent 38%),radial-gradient(ellipse at 88% 12%,#06b6d433,transparent 34%),#0c1020;color:#f3efff}
+:root[data-theme="neon"] header,:root[data-theme="neon"] #languageBar{background:#15162b;border-color:#39305b}
+:root[data-theme="neon"] .panel{background:rgba(25,22,47,.92);border-color:#44366b}
+:root[data-theme="neon"] .card,:root[data-theme="neon"] .tab{background:#211d3c;border-color:#493b75}
+:root[data-theme="neon"] .tab.active{background:#493078}
+:root[data-theme="neon"] button{background:linear-gradient(110deg,#7c3aed,#087eae)}
+:root[data-theme="neon"] button.secondary{background:#30264d}
+:root[data-theme="neon"] textarea:focus,:root[data-theme="neon"] input:focus,:root[data-theme="neon"] select:focus{border-color:#22d3ee;box-shadow:0 0 0 2px #22d3ee24}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.settings-icon{font-size:38px;color:#67e8f9}
+.settings-control{display:block;width:100%;max-width:420px;margin:8px 0 18px;padding:10px;background:#111318;color:#fff;border:1px solid #343943;border-radius:7px}
+.setting-check{display:flex;align-items:center;gap:9px;margin:14px 0}.tooltips-disabled[data-tooltip]::after{display:none}
