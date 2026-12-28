@@ -113,6 +113,7 @@ function goHome() { showPage("home"); }
 
 function openTool(tool) {
     if (document.documentElement.classList.contains("web-build") && tool === "minecraft") { openCreatorResource("minecraft-bedrock"); return; }
+    if (tool === "releases" || tool === "all-releases") loadReleases();
     if (!openTabs.includes(tool)) openTabs.push(tool);
     showPage(tool);
 }
@@ -143,7 +144,8 @@ function renderTabs() {
             editor: "Script Editor",
             debugger: "Debugger",
             runner: "Runner",
-            releases: "Releases",
+            releases: "Downloads",
+            "all-releases": "All Releases",
             minecraft: "Minecraft Tools",
             "game-creator": "Game Creator", tutorials: "Tutorials", "creator-detail": "Creator Guide", "tutorial-detail": "Tutorial",
             toolbox: "Developer Toolbox",
@@ -785,6 +787,164 @@ function makePackTree() {
   const ns=raw.replace(/[^a-z0-9_-]/g,"_") || "my_pack";
   document.getElementById("packTree").textContent="my_resource_pack/\n├─ pack.mcmeta\n└─ assets/\n   └─ "+ns+"/\n      ├─ textures/\n      │  ├─ block/\n      │  └─ item/\n      ├─ models/\n      │  ├─ block/\n      │  └─ item/\n      ├─ blockstates/\n      ├─ lang/\n      └─ sounds/";
 }
+
+// Load published releases and pre-releases from the public GitHub API.
+let releasesLoaded = false;
+let releaseLoadPromise = null;
+let cachedReleases = [];
+
+function createReleaseCard(release, compact = false) {
+    const card = document.createElement("article");
+    card.className = "release-item";
+    if (release.prerelease) card.classList.add("is-prerelease");
+
+    const top = document.createElement("div");
+    top.className = "release-heading";
+    const heading = document.createElement("h3");
+    heading.textContent = release.name || release.tag_name || "Untitled release";
+    top.appendChild(heading);
+    if (release.prerelease) {
+        const badge = document.createElement("span");
+        badge.className = "release-badge prerelease-badge";
+        badge.textContent = "Pre-release";
+        top.appendChild(badge);
+    } else if (release.draft) {
+        const badge = document.createElement("span");
+        badge.className = "release-badge";
+        badge.textContent = "Draft";
+        top.appendChild(badge);
+    }
+    const info = document.createElement("p");
+    info.className = "muted release-meta";
+    const dateValue = release.published_at || release.created_at;
+    const dateText = dateValue ? new Date(dateValue).toLocaleDateString() : "Date unavailable";
+    info.textContent = release.tag_name + " · " + dateText;
+
+    const notes = document.createElement("div");
+    notes.className = "release-notes";
+    notes.textContent = release.body || "No changelog was added for this release.";
+
+    const downloadsTitle = document.createElement("h4");
+    downloadsTitle.textContent = "Downloads";
+    const downloads = document.createElement("div");
+    downloads.className = "release-downloads";
+    const assets = (release.assets || []).filter(asset => {
+        const name = (asset.name || "").toLowerCase();
+        return /\.(exe|dmg|deb|appimage|msi|pkg|zip|7z|tar\.gz)$/i.test(name);
+    });
+    if (!assets.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No desktop downloads are attached to this release.";
+        downloads.appendChild(empty);
+    } else {
+        assets.forEach(asset => {
+            const file = (asset.name || "").toLowerCase();
+            let platform = "Other";
+            if (file.includes("windows") || file.endsWith(".exe") || file.endsWith(".msi")) platform = "Windows";
+            else if (file.includes("macos") || file.endsWith(".dmg") || file.endsWith(".pkg")) platform = "macOS";
+            else if (file.includes("linux") || file.endsWith(".appimage") || file.endsWith(".deb")) platform = "Linux";
+            const link = document.createElement("a");
+            link.className = "download-link";
+            link.href = asset.browser_download_url;
+            link.setAttribute("download", asset.name);
+            link.setAttribute("aria-label", "Download " + asset.name);
+            const name = document.createElement("strong");
+            name.textContent = "↓ " + platform + " · " + asset.name;
+            const size = document.createElement("span");
+            size.className = "muted";
+            size.textContent = asset.size ? (asset.size / 1048576).toFixed(1) + " MB" : "Download";
+            link.append(name, size);
+            downloads.appendChild(link);
+        });
+    }
+    card.append(top, info, notes, downloadsTitle, downloads);
+    if (!compact && release.html_url) {
+        const tag = document.createElement("p");
+        tag.className = "muted release-tag";
+        tag.textContent = "Version " + release.tag_name;
+        card.appendChild(tag);
+    }
+    return card;
+}
+
+function renderReleaseMessage(container, message) {
+    container.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = message;
+    container.appendChild(p);
+}
+
+async function loadReleases() {
+    if (releasesLoaded) {
+        renderAllReleases();
+        return;
+    }
+    if (releaseLoadPromise) return releaseLoadPromise;
+    const latest = document.getElementById("latestRelease");
+    const prerelease = document.getElementById("latestPrerelease");
+    const allList = document.getElementById("allReleaseList");
+    releaseLoadPromise = (async () => {
+        try {
+            const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases?per_page=100", {
+                headers: { "Accept": "application/vnd.github+json" }
+            });
+            if (!response.ok) throw new Error("GitHub returned " + response.status);
+            cachedReleases = await response.json();
+            const published = cachedReleases.filter(release => !release.draft);
+            const stable = published.find(release => !release.prerelease);
+            const previous = published.filter(release => !release.prerelease && (!stable || release.tag_name !== stable.tag_name)).slice(0, 2);
+            const versionLine = document.getElementById("latestReleaseVersion");
+            const recent = document.getElementById("recentReleases");
+            if (versionLine) {
+                versionLine.replaceChildren();
+                const strong = document.createElement("strong");
+                strong.textContent = "Latest version: " + (stable ? (stable.tag_name || stable.name || "Unknown") : "Not available");
+                versionLine.appendChild(strong);
+            }
+            if (latest) {
+                latest.replaceChildren();
+                if (stable) latest.appendChild(createReleaseCard(stable, true));
+                else renderReleaseMessage(latest, "No stable releases have been published yet.");
+            }
+            if (recent) {
+                recent.replaceChildren();
+                if (previous.length) previous.forEach(release => recent.appendChild(createReleaseCard(release, true)));
+                else renderReleaseMessage(recent, "There are no earlier stable releases yet.");
+            }
+            if (prerelease) {
+                prerelease.replaceChildren();
+                const preview = published.find(release => release.prerelease);
+                if (preview) prerelease.appendChild(createReleaseCard(preview, true));
+                else renderReleaseMessage(prerelease, "There are no published pre-releases right now.");
+            }
+            releasesLoaded = true;
+            renderAllReleases();
+        } catch (error) {
+            const message = "Could not load release information: " + error.message + ". Please try again later.";
+            if (latest) renderReleaseMessage(latest, message);
+            if (prerelease) renderReleaseMessage(prerelease, message);
+            if (allList) renderReleaseMessage(allList, message);
+        } finally {
+            releaseLoadPromise = null;
+        }
+    })();
+    return releaseLoadPromise;
+}
+
+function renderAllReleases() {
+    const list = document.getElementById("allReleaseList");
+    if (!list || !releasesLoaded) return;
+    list.replaceChildren();
+    const published = cachedReleases.filter(release => !release.draft);
+    if (!published.length) {
+        renderReleaseMessage(list, "No releases have been published yet.");
+        return;
+    }
+    published.forEach(release => list.appendChild(createReleaseCard(release)));
+}
+
 
 // Start up
 applyTheme();
