@@ -931,13 +931,15 @@ function updateUpdaterButtons(state) {
 }
 async function checkDevWebUpdate() {
     if (!window.devWebUpdater) {
-        setUpdaterStatus("Automatic updates are available in the installed desktop app.");
+        setUpdaterStatus("Open the installed Windows desktop app to use in-app updates.");
         return;
     }
     updateUpdaterButtons("checking");
-    const result = await window.devWebUpdater.checkForUpdates();
+    const selector = document.getElementById("updateVersionSelect");
+    const result = await window.devWebUpdater.checkForUpdates(selector && selector.value ? selector.value : undefined);
     if (result && result.status === "available") updateUpdaterButtons("available");
     else updateUpdaterButtons(result && result.status ? result.status : "error");
+    if (result && result.message) setUpdaterStatus(result.message);
 }
 async function downloadDevWebUpdate() {
     if (!window.devWebUpdater) return;
@@ -951,6 +953,17 @@ async function installDevWebUpdate() {
 }
 function initializeUpdater() {
     if (!window.devWebUpdater) return;
+    const selector = document.getElementById("updateVersionSelect");
+    if (selector && window.devWebUpdater.listReleases) {
+        window.devWebUpdater.listReleases().then(releases => {
+            (releases || []).forEach(release => {
+                const option = document.createElement("option");
+                option.value = release.tag;
+                option.textContent = (release.name || release.tag) + " · " + release.tag;
+                selector.appendChild(option);
+            });
+        });
+    }
     window.devWebUpdater.onStatus(payload => {
         setUpdaterStatus(payload.message);
         updateUpdaterButtons(payload.status);
