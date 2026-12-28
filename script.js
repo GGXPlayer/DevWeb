@@ -48,6 +48,7 @@ function applyTheme(){
   const light=window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
   document.documentElement.dataset.theme=appSettings.theme==="system"?(light?"light":"dark"):appSettings.theme;
 }
+if(window.matchMedia){const systemTheme=window.matchMedia("(prefers-color-scheme: light)");const refreshSystemTheme=()=>{if(appSettings.theme==="system")applyTheme();};if(systemTheme.addEventListener)systemTheme.addEventListener("change",refreshSystemTheme);else if(systemTheme.addListener)systemTheme.addListener(refreshSystemTheme);}
 function applyEditorSettings(){
   ["code","debugCode","mcOutput"].forEach(id=>{
     const el=document.getElementById(id); if(!el)return;
@@ -97,6 +98,7 @@ function openTutorial(id){
 function goHome() { showPage("home"); }
 
 function openTool(tool) {
+    if (document.documentElement.classList.contains("web-build") && tool === "minecraft") { openCreatorResource("minecraft-bedrock"); return; }
     if (!openTabs.includes(tool)) openTabs.push(tool);
     showPage(tool);
 }
