@@ -58,7 +58,7 @@ function showPage(page) {
     document.getElementById("languageSelect").value = currentLanguage;
     document.getElementById("languageInfo").textContent = languageDescriptions[currentLanguage] || "";
     renderTabs();
-    if (page === "releases") loadReleases();
+    if (page === "releases" || page === "all-releases") loadReleases();
 }
 
 function renderTabs() {
@@ -72,7 +72,8 @@ function renderTabs() {
             editor: "Script Editor",
             debugger: "Debugger",
             runner: "Runner",
-            releases: "Releases",
+            releases: "Downloads",
+            "all-releases": "All Releases",
             minecraft: "Minecraft Tools",
             toolbox: "Developer Toolbox",
             about: "About Dev Web"
@@ -372,84 +373,147 @@ function renderRunnerProjects() {
 function openWebsiteFromHome() { alert("The built-in browser is available in the Dev Web desktop app."); }
 function openWebsite() { alert("The built-in browser is available in the Dev Web desktop app."); }
 
-// Load published releases from the public GitHub API.
+// Load published releases and pre-releases from the public GitHub API.
 let releasesLoaded = false;
-async function loadReleases() {
-    if (releasesLoaded) return;
-    const latest = document.getElementById("latestRelease");
-    const list = document.getElementById("releaseList");
-    try {
-        const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases");
-        if (!response.ok) throw new Error("GitHub returned " + response.status);
-        const releases = await response.json();
-        latest.innerHTML = "";
-        list.innerHTML = "";
-        if (!releases.length) {
-            latest.textContent = "No published releases yet. The first desktop release will appear here after it is published.";
-            list.textContent = "No releases published yet.";
-            releasesLoaded = true;
-            return;
-        }
-        const newest = releases[0];
-        const title = document.createElement("h3");
-        title.textContent = newest.name || newest.tag_name;
-        const date = document.createElement("p");
-        date.className = "muted";
-        date.textContent = "Published " + new Date(newest.published_at).toLocaleDateString();
-        const notes = document.createElement("p");
-        notes.textContent = newest.body || "No release notes were added.";
-        const link = document.createElement("a");
-        link.href = newest.html_url; link.target = "_blank"; link.rel = "noopener noreferrer";
-        link.textContent = "View latest release and downloads";
-        latest.append(title, date, notes, link);
-        releases.forEach(release => {
-            const card = document.createElement("div");
-            card.className = "release-item";
-            const heading = document.createElement("h3");
-            heading.textContent = release.name || release.tag_name;
-            const info = document.createElement("p");
-            info.className = "muted";
-            info.textContent = release.tag_name + " · " + new Date(release.published_at).toLocaleDateString();
-            const body = document.createElement("p");
-            body.textContent = (release.body || "No release notes.").slice(0, 700);
-            const downloads = document.createElement("div");
-            downloads.className = "release-downloads";
-            (release.assets || []).forEach(asset => {
-                const a = document.createElement("a");
-                a.href = asset.browser_download_url; a.target = "_blank"; a.rel = "noopener noreferrer";
-                const file = asset.name.toLowerCase();
-                let platform = "Check compatibility";
-                let description = "Desktop download. Check the file type and your operating system before installing.";
-                if (file.includes("windows") || file.endsWith(".exe")) {
-                    platform = "Windows PC";
-                    description = file.includes("portable") ? "Portable Windows app — no standard installer." : "Windows installer (.exe) — for Windows 10/11 PCs.";
-                } else if (file.includes("macos") || file.endsWith(".dmg")) {
-                    platform = "Mac";
-                    description = "macOS disk image (.dmg) — for Apple Mac computers.";
-                } else if (file.includes("linux") || file.endsWith(".appimage") || file.endsWith(".deb")) {
-                    platform = "Linux PC";
-                    description = file.endsWith(".deb") ? "Linux Debian/Ubuntu package (.deb)." : "Linux AppImage — for compatible Linux desktop systems.";
-                }
-                const label = document.createElement("strong");
-                label.textContent = platform + " — " + asset.name;
-                const detail = document.createElement("p");
-                detail.className = "muted";
-                detail.textContent = description + " (" + (asset.size / 1048576).toFixed(1) + " MB)";
-                a.appendChild(label);
-                downloads.append(a);
-                downloads.appendChild(detail);
-            });
-            const details = document.createElement("a");
-            details.href = release.html_url; details.target = "_blank"; details.rel = "noopener noreferrer";
-            details.textContent = "Release details";
-            card.append(heading, info, body, downloads, details);
-            list.appendChild(card);
-        });
-        releasesLoaded = true;
-    } catch (error) {
-        latest.textContent = "Could not load releases. Open GitHub Releases to check manually.";
-        list.textContent = error.message;
+let releaseLoadPromise = null;
+let cachedReleases = [];
+
+function createReleaseCard(release, compact = false) {
+    const card = document.createElement("article");
+    card.className = "release-item";
+    if (release.prerelease) card.classList.add("is-prerelease");
+
+    const top = document.createElement("div");
+    top.className = "release-heading";
+    const heading = document.createElement("h3");
+    heading.textContent = release.name || release.tag_name || "Untitled release";
+    top.appendChild(heading);
+    if (release.prerelease) {
+        const badge = document.createElement("span");
+        badge.className = "release-badge prerelease-badge";
+        badge.textContent = "Pre-release";
+        top.appendChild(badge);
+    } else if (release.draft) {
+        const badge = document.createElement("span");
+        badge.className = "release-badge";
+        badge.textContent = "Draft";
+        top.appendChild(badge);
     }
+    const info = document.createElement("p");
+    info.className = "muted release-meta";
+    const dateValue = release.published_at || release.created_at;
+    const dateText = dateValue ? new Date(dateValue).toLocaleDateString() : "Date unavailable";
+    info.textContent = release.tag_name + " · " + dateText;
+
+    const notes = document.createElement("div");
+    notes.className = "release-notes";
+    notes.textContent = release.body || "No changelog was added for this release.";
+
+    const downloadsTitle = document.createElement("h4");
+    downloadsTitle.textContent = "Downloads";
+    const downloads = document.createElement("div");
+    downloads.className = "release-downloads";
+    const assets = (release.assets || []).filter(asset => {
+        const name = (asset.name || "").toLowerCase();
+        return /\.(exe|dmg|deb|appimage|msi|pkg|zip|7z|tar\.gz)$/i.test(name);
+    });
+    if (!assets.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No desktop downloads are attached to this release.";
+        downloads.appendChild(empty);
+    } else {
+        assets.forEach(asset => {
+            const file = (asset.name || "").toLowerCase();
+            let platform = "Other";
+            if (file.includes("windows") || file.endsWith(".exe") || file.endsWith(".msi")) platform = "Windows";
+            else if (file.includes("macos") || file.endsWith(".dmg") || file.endsWith(".pkg")) platform = "macOS";
+            else if (file.includes("linux") || file.endsWith(".appimage") || file.endsWith(".deb")) platform = "Linux";
+            const link = document.createElement("a");
+            link.className = "download-link";
+            link.href = asset.browser_download_url;
+            link.setAttribute("download", asset.name);
+            link.setAttribute("aria-label", "Download " + asset.name);
+            const name = document.createElement("strong");
+            name.textContent = "↓ " + platform + " · " + asset.name;
+            const size = document.createElement("span");
+            size.className = "muted";
+            size.textContent = asset.size ? (asset.size / 1048576).toFixed(1) + " MB" : "Download";
+            link.append(name, size);
+            downloads.appendChild(link);
+        });
+    }
+    card.append(top, info, notes, downloadsTitle, downloads);
+    if (!compact && release.html_url) {
+        const tag = document.createElement("p");
+        tag.className = "muted release-tag";
+        tag.textContent = "Version " + release.tag_name;
+        card.appendChild(tag);
+    }
+    return card;
+}
+
+function renderReleaseMessage(container, message) {
+    container.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = message;
+    container.appendChild(p);
+}
+
+async function loadReleases() {
+    if (releasesLoaded) {
+        renderAllReleases();
+        return;
+    }
+    if (releaseLoadPromise) return releaseLoadPromise;
+    const latest = document.getElementById("latestRelease");
+    const prerelease = document.getElementById("latestPrerelease");
+    const allList = document.getElementById("allReleaseList");
+    releaseLoadPromise = (async () => {
+        try {
+            const response = await fetch("https://api.github.com/repos/GGXPlayer/DevWeb/releases?per_page=100", {
+                headers: { "Accept": "application/vnd.github+json" }
+            });
+            if (!response.ok) throw new Error("GitHub returned " + response.status);
+            cachedReleases = await response.json();
+            const published = cachedReleases.filter(release => !release.draft);
+            const stable = published.find(release => !release.prerelease);
+            const preview = published.find(release => release.prerelease);
+            if (latest) {
+                latest.replaceChildren();
+                if (stable) latest.appendChild(createReleaseCard(stable, true));
+                else renderReleaseMessage(latest, "No stable releases have been published yet.");
+            }
+            if (prerelease) {
+                prerelease.replaceChildren();
+                if (preview) prerelease.appendChild(createReleaseCard(preview, true));
+                else renderReleaseMessage(prerelease, "There are no published pre-releases right now.");
+            }
+            releasesLoaded = true;
+            renderAllReleases();
+        } catch (error) {
+            const message = "Could not load release information: " + error.message + ". Please try again later.";
+            if (latest) renderReleaseMessage(latest, message);
+            if (prerelease) renderReleaseMessage(prerelease, message);
+            if (allList) renderReleaseMessage(allList, message);
+        } finally {
+            releaseLoadPromise = null;
+        }
+    })();
+    return releaseLoadPromise;
+}
+
+function renderAllReleases() {
+    const list = document.getElementById("allReleaseList");
+    if (!list || !releasesLoaded) return;
+    list.replaceChildren();
+    const published = cachedReleases.filter(release => !release.draft);
+    if (!published.length) {
+        renderReleaseMessage(list, "No releases have been published yet.");
+        return;
+    }
+    published.forEach(release => list.appendChild(createReleaseCard(release)));
 }
 
 
