@@ -29,30 +29,7 @@
 </div>
 
 <main>
-<section id="home" class="page active">
-    <h1>Welcome to Dev Web</h1>
-    <p class="muted">Your personal development workspace.</p>
-
-    <div class="panel">
-        <h2>Create something</h2><div class="button-row"><button onclick="openTool(&quot;script-tools&quot;)">⌨ Script Tools</button><button onclick="openTool(&quot;tutorials&quot;)">📘 Tutorials</button><button class="secondary" onclick="openTool(&quot;game-creator&quot;)">🎮 Game Creator</button><button class="secondary" onclick="openTool('releases')">⬇ Desktop releases</button></div>
-
-    <div class="panel">
-        <h2>Websites</h2>
-        <p class="muted">Websites open inside Experiment Lab.</p>
-        <div class="cards">
-            <div class="card webcard" onclick="openWebsite('Google','https://www.google.com')"><img src="https://www.google.com/favicon.ico" alt=""><div><b>Google</b><p class="muted">Search the web.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('YouTube','https://www.youtube.com')"><img src="https://www.youtube.com/s/desktop/favicon.ico" alt=""><div><b>YouTube</b><p class="muted">Watch videos.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('Wikipedia','https://www.wikipedia.org')"><img src="https://www.wikipedia.org/favicon.ico" alt=""><div><b>Wikipedia</b><p class="muted">Explore information.</p></div></div>
-            <div class="card webcard" onclick="openWebsite('GitHub','https://github.com')"><img src="https://github.com/favicon.ico" alt=""><div><b>GitHub</b><p class="muted">Explore code projects.</p></div></div>
-        </div>
-        <div class="browser-open-row">
-            <input id="homeUrl" placeholder="Enter a website address, e.g. https://example.com">
-            <button onclick="openWebsiteFromHome()">Open website</button>
-        </div>
-    </div>
-
-    <div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Developer toolbox</h2><p class="muted">Extra helpers for Minecraft creators and everyday coding.</p><div class="button-row"><button data-tooltip="Open JSON, UUID, command and colour utilities" onclick="openTool(&quot;toolbox&quot;)">🧰 Open toolbox</button><button class="secondary" onclick="openTool(&quot;minecraft&quot;)">⛏ Minecraft tools</button><button class="secondary" onclick="openTool(&quot;about&quot;)">ℹ About</button></div></div><div class="panel"><h2>Developer resources</h2><p class="muted">Tools and information for creating Minecraft mods, resource packs and add-ons.</p><div class="button-row"><button data-tooltip="Open practical Minecraft development utilities" onclick="openTool('minecraft')">⛏ Minecraft tools</button><button class="secondary" data-tooltip="View project information, links and build details" onclick="openTool('about')">ℹ About Dev Web</button></div></div>
-</section>
+<section id="home" class="page active"><div class="home-heading-row"><div><h1>Welcome to Dev Web</h1><p class="muted">Your personal development workspace.</p></div><div id="homeClock" class="home-clock" aria-label="Current time"><span id="clockDigital">--:--:--</span><span id="clockAnalog" hidden></span></div></div><div class="home-shortcuts panel"><div><p class="eyebrow">EXPLORE</p><h2>Learn and create games</h2><p class="muted">Jump straight into guided lessons or your game-making workspace.</p></div><div class="button-row"><button onclick="openTool('tutorials')">📘 Tutorials</button><button class="secondary" onclick="openTool('game-creator')">🎮 Game Creator</button></div></div><div class="panel create-panel"><h2>Create something</h2><p class="muted">Open a focused workspace and start building.</p><div class="button-row"><button onclick="openTool('script-tools')">⌨ Script Tools</button><button class="secondary" onclick="openTool('toolbox')">🧰 Developer Toolbox</button></div></div><div class="panel"><h2>Websites</h2><p class="muted">Open websites in the built-in browser.</p><div class="cards"><div class="card webcard" onclick="openWebsite('Google','https://www.google.com')"><img src="https://www.google.com/favicon.ico" alt=""><div><b>Google</b><p class="muted">Search the web.</p></div></div><div class="card webcard" onclick="openWebsite('YouTube','https://www.youtube.com')"><img src="https://www.youtube.com/s/desktop/favicon.ico" alt=""><div><b>YouTube</b><p class="muted">Watch videos.</p></div></div><div class="card webcard" onclick="openWebsite('Wikipedia','https://www.wikipedia.org')"><img src="https://www.wikipedia.org/favicon.ico" alt=""><div><b>Wikipedia</b><p class="muted">Explore information.</p></div></div><div class="card webcard" onclick="openWebsite('GitHub','https://github.com')"><img src="https://github.com/favicon.ico" alt=""><div><b>GitHub</b><p class="muted">Explore code projects.</p></div></div></div><div class="browser-open-row"><input id="homeUrl" placeholder="Enter a website address, e.g. https://example.com"><button onclick="openWebsiteFromHome()">Open website</button></div></div><div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="home-footer-actions"><button class="secondary" onclick="openTool('releases')">⬇ Desktop releases</button><button class="secondary" onclick="openTool('about')">ℹ About Dev Web</button></div></section>
 
 <section id="releases" class="page">
     <h1>Dev Web Downloads</h1>
@@ -162,7 +139,7 @@
 <section id="settings" class="page">
   <div class="settings-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Make Dev Web feel right for your workspace.</p></div><div class="settings-icon">⚙</div></div>
   <div class="panel settings-panel"><h2>Appearance</h2><p class="muted">Choose how Dev Web looks.</p>
-    <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="neon">Midnight Neon (purple &amp; blue)</option><option value="light">Light</option></select>
+    <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="light-green">Light green</option><option value="blue">Blue</option><option value="light-blue">Light blue</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="neon">Midnight Neon (purple &amp; blue)</option></select><label for="clockModeSetting">Clock style</label><select id="clockModeSetting" class="settings-control" onchange="updateSetting('clockMode',this.value)"><option value="digital">Digital (default)</option><option value="analog">Analog</option></select>
     <label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful button tooltips</label>
   </div>
   <div class="panel settings-panel"><h2>Editor</h2>
@@ -179,8 +156,8 @@
 </section>
 <section id="about" class="page">
   <h1>About Dev Web</h1>
-  <div class="panel"><h2>Dev Web</h2><p>A compact development workspace for writing, checking and experimenting with code, including starter utilities for Minecraft creators.</p><p class="muted">App version: <strong>1.1.7</strong> · Build: <strong>1.1.7</strong></p></div>
-  <div class="panel" id="updaterPanel"><h2>Software updates</h2><p class="muted">Dev Web checks for new Windows versions automatically. You can also check manually.</p><p id="updaterStatus" class="muted" role="status" aria-live="polite">Update checker is ready.</p><div class="button-row"><button id="checkUpdateButton" onclick="checkDevWebUpdate()">Check for updates</button><button id="downloadUpdateButton" class="secondary" onclick="downloadDevWebUpdate()" hidden>Download update</button><button id="installUpdateButton" class="secondary" onclick="installDevWebUpdate()" hidden>Install and restart</button></div></div>
+  <div class="panel"><h2>Dev Web</h2><p>A compact development workspace for writing, checking and experimenting with code, including starter utilities for Minecraft creators.</p><p class="muted">App version: <strong>1.1.8</strong> · Build: <strong>1.1.8</strong> · Creator: <strong>GGXPlayer</strong></p></div>
+  <div class="panel desktop-only" id="updaterPanel"><h2>Software updates</h2><p class="muted">Check for a newer version or choose an older release to reinstall. Windows setup updates can be downloaded and started from here.</p><label for="updateVersionSelect">Version to install</label><select id="updateVersionSelect" class="settings-control"><option value="">Latest stable release</option></select><p id="updaterStatus" class="muted" role="status" aria-live="polite">Update checker is ready.</p><div class="button-row"><button id="checkUpdateButton" onclick="checkDevWebUpdate()">Check for updates</button><button id="downloadUpdateButton" class="secondary" onclick="downloadDevWebUpdate()" hidden>Download update</button><button id="installUpdateButton" class="secondary" onclick="installDevWebUpdate()" hidden>Install and restart</button></div></div>
   <div class="panel"><h2>PSMania links</h2>
     <ul class="about-links">
       <li><a href="https://www.youtube.com/@PSManiaNet" target="_blank" rel="noopener noreferrer">YouTube — PSManiaNet</a></li>
