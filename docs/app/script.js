@@ -63,7 +63,13 @@ function openCreatorResource(id){
  [[item[3],"Open official download"],[item[4],"Official learning docs"]].forEach(spec=>{const a=document.createElement("a");a.className="download-pill";a.href=spec[0];a.target="_blank";a.rel="noopener noreferrer";a.textContent=spec[1];row.append(a);});
  const title=document.createElement("h2");title.textContent="Beginner tutorial";
  const list=document.createElement("ol");item[5].split(". ").forEach(step=>{const li=document.createElement("li");li.textContent=step;list.append(li);});
- panel.append(title,list,row);host.append(type,h,panel);openTool("creator-detail");
+ panel.append(title,list,row);
+ if(document.documentElement.classList.contains("web-build") && id.startsWith("minecraft-")){
+  const note=document.createElement("p");note.className="muted";note.textContent="The learning guide and official documentation are available here. Dev Web's interactive Minecraft pack generators are desktop-only.";
+  const release=document.createElement("a");release.href="https://github.com/GGXPlayer/DevWeb/releases";release.target="_blank";release.rel="noopener noreferrer";release.textContent="Get the desktop app";
+  panel.append(note,release);
+ }
+ host.append(type,h,panel);openTool("creator-detail");
 }
 function openTutorial(id){
  const item=LANGUAGE_TUTORIALS[id];if(!item)return;const host=document.getElementById("tutorialDetailContent");host.innerHTML="";
