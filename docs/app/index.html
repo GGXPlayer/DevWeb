@@ -28,7 +28,34 @@
 </div>
 
 <main>
-<section id="home" class="page active"><div class="home-heading-row"><div><h1>Welcome to Dev Web</h1><p class="muted">Your personal development workspace.</p></div><div id="homeClock" class="home-clock" aria-label="Current time"><span id="clockDigital">--:--:--</span><span id="clockAnalog" hidden></span></div></div><div class="home-shortcuts panel"><div><p class="eyebrow">EXPLORE</p><h2>Learn and create games</h2><p class="muted">Jump straight into guided lessons or your game-making workspace.</p></div><div class="button-row"><button onclick="openTool('tutorials')">📘 Tutorials</button><button class="secondary" onclick="openTool('game-creator')">🎮 Game Creator</button></div></div><div class="panel create-panel"><h2>Create something</h2><p class="muted">Open a focused workspace and start building.</p><div class="button-row"><button onclick="openTool('script-tools')">⌨ Script Tools</button><button class="secondary" onclick="openTool('toolbox')">🧰 Developer Toolbox</button></div></div><div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Web version</h2><p class="muted">Use the online workspace to explore tools and tutorials. Project saving and the built-in website browser are available in the desktop app.</p><a href="#" onclick="openTool('releases');return false;">View desktop downloads</a></div><div class="home-footer-actions"><button class="secondary" onclick="openTool('releases')">⬇ Desktop releases</button><button class="secondary" onclick="openTool('about')">ℹ About Dev Web</button></div></section>
+<section id="home" class="page active"><div class="home-heading-row"><div><h1>Welcome to Dev Web</h1><p class="muted">Your personal development workspace.</p></div><div id="homeClock" class="home-clock" aria-label="Current time"><span id="clockDigital">--:--:--</span><span id="clockAnalog" hidden></span></div></div><div class="home-shortcuts panel"><div><p class="eyebrow">EXPLORE</p><h2>Learn and create games</h2><p class="muted">Jump straight into guided lessons or your game-making workspace.</p></div><div class="button-row"><button onclick="openTool('tutorials')">📘 Tutorials</button><button class="secondary" onclick="openTool('game-creator')">🎮 Game Creator</button></div></div><div class="panel create-panel"><h2>Create something</h2><p class="muted">Open a focused workspace and start building.</p><div class="button-row"><button onclick="openTool('script-tools')">⌨ Script Tools</button><button class="secondary" onclick="openTool('toolbox')">🧰 Developer Toolbox</button></div></div><div class="panel dwbot-home-card"><div><p class="eyebrow">COMMUNITY INTEGRATION</p><h2>DW Bot Dashboard</h2><p class="muted">Link a Discord server to configure DW Bot. The dashboard never edits Discord server roles, channels or permissions.</p></div><div class="button-row"><button onclick="openTool('dw-bot')">Open DW Bot ↗</button></div></div><div class="panel"><h2>My Projects</h2><div id="projects"></div></div><div class="panel"><h2>Web version</h2><p class="muted">Use the online workspace to explore tools and tutorials. Project saving and the built-in website browser are available in the desktop app.</p><a href="#" onclick="openTool('releases');return false;">View desktop downloads</a></div><div class="home-footer-actions"><button class="secondary" onclick="openTool('releases')">⬇ Desktop releases</button><button class="secondary" onclick="openTool('about')">ℹ About Dev Web</button></div></section>
+
+<section id="dw-bot" class="page">
+  <div class="toolbox-heading dwbot-heading"><div><p class="eyebrow">DEVWEB COMMUNITY INTEGRATION</p><h1>DW Bot Dashboard</h1><p class="muted">A safe control panel for DW Bot configuration — not a Discord server editor.</p></div><div class="toolbox-orb">🤖</div></div>
+  <div class="panel dwbot-status-panel">
+    <div><p class="eyebrow">CONNECTION STATUS</p><h2>Backend not connected</h2><p class="muted">This dashboard interface is ready for the secure linking service. Server linking and live settings will activate after the backend is deployed.</p></div>
+    <span class="dwbot-status-pill">Not connected</span>
+  </div>
+  <div class="cards dwbot-cards">
+    <div class="card"><div class="dwbot-card-icon">🔗</div><h2>Link a Discord server</h2><p class="muted">The future linking flow will verify your Discord identity and server-management permissions using a short-lived, one-time code.</p><span class="dwbot-card-state">Backend required</span></div>
+    <div class="card"><div class="dwbot-card-icon">👋</div><h2>Welcome messages</h2><p class="muted">Configure DW Bot's welcome message and destination channel after a server is securely linked.</p><span class="dwbot-card-state">Awaiting connection</span></div>
+    <div class="card"><div class="dwbot-card-icon">🎫</div><h2>Tickets & suggestions</h2><p class="muted">Manage DW Bot's ticket and suggestion behaviour without changing Discord channel or role permissions.</p><span class="dwbot-card-state">Awaiting connection</span></div>
+    <div class="card"><div class="dwbot-card-icon">🎮</div><h2>Fun & community</h2><p class="muted">Configure fun commands, XP, achievements and community leaderboards.</p><span class="dwbot-card-state">Awaiting connection</span></div>
+    <div class="card"><div class="dwbot-card-icon">🛡️</div><h2>Moderation features</h2><p class="muted">Configure DW Bot moderation command behaviour and review bot-generated moderation records.</p><span class="dwbot-card-state">Awaiting connection</span></div>
+    <div class="card"><div class="dwbot-card-icon">📋</div><h2>Bot activity logs</h2><p class="muted">Review configuration changes and actions performed by DW Bot.</p><span class="dwbot-card-state">Awaiting connection</span></div>
+  </div>
+  <div class="panel dwbot-security-panel">
+    <h2>Security boundaries</h2>
+    <ul>
+      <li>DevWeb will communicate with DW Bot through an authenticated backend.</li>
+      <li>The dashboard will only request changes to DW Bot's own configuration.</li>
+      <li>It will not provide controls to edit Discord server roles, permissions, channels or other server settings.</li>
+      <li>Bot credentials stay on the backend and are never placed in the browser.</li>
+      <li>Every linked server gets isolated settings and an auditable configuration history.</li>
+    </ul>
+  </div>
+  <div class="panel"><h2>What happens next?</h2><p class="muted">The next development stage is the hosted API, Discord OAuth2 verification, one-time server linking and the authenticated connection to DW Bot. Until that service is deployed, this page is a non-functional preview and does not request Discord access.</p></div>
+</section>
 
 <section id="releases" class="page">
     <h1>Dev Web Downloads</h1>
