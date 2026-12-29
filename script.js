@@ -521,8 +521,8 @@ function openWebsite(name,url) {
             // Read only the site's declared theme-color metadata and its root background.
             // If the embedded page denies access or exposes no useful color, use DevWeb's accent.
             const colors = await view.executeJavaScript("(() => { const meta = document.querySelector('meta[name=theme-color]'); const bg = getComputedStyle(document.body).backgroundColor; const rootBg = getComputedStyle(document.documentElement).backgroundColor; return { meta: meta?.content || '', bg: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : rootBg }; })()", true);
-            const valid = value => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value).trim()) || /^rgba?\\(/i.test(String(value).trim());
-            websiteColor = valid(colors?.meta) ? colors.meta : (valid(colors?.bg) && !/rgba?\\(\\s*0\\s*,\\s*0\\s*,\\s*0\\s*,\\s*0\\s*\\)/i.test(colors.bg) ? colors.bg : "");
+            const valid = value => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value).trim()) || /^rgba?\(/i.test(String(value).trim());
+            websiteColor = valid(colors?.meta) ? colors.meta : (valid(colors?.bg) && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\\)/i.test(colors.bg) ? colors.bg : "");
         } catch (error) {
             console.debug("Website theme color unavailable; using DevWeb accent.", error);
         }
