@@ -281,6 +281,6 @@ body:not(.web-build) header button, body:not(.web-build) header a, body:not(.web
 /* Split browser frame: subtle site/theme gradient with a non-interactive overlay. */
 
 #workspace.split .workspace-pane{position:relative;min-width:0}
-#workspace.split #workspacePaneRight::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-radius:10px;background:linear-gradient(var(--panel-glass,#20232a),var(--panel-glass,#20232a)) padding-box,linear-gradient(135deg,var(--split-site-color),var(--split-theme-color)) border-box;pointer-events:none;z-index:7}
+#workspace.split #workspacePaneRight::after{content:"";position:absolute;inset:0;border:2px solid transparent;border-radius:10px;background:linear-gradient(transparent,transparent) padding-box,linear-gradient(135deg,var(--split-site-color),var(--split-theme-color)) border-box;pointer-events:none;z-index:7}
 #workspace.split .website-page{min-width:0}
 #workspace.split .website-page .browser-toolbar{position:sticky;top:0;z-index:5;margin-top:0}
