@@ -255,3 +255,18 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 :root[data-theme="r"] input,:root[data-theme="o"] input,:root[data-theme="y"] input,:root[data-theme="g"] input,:root[data-theme="ng"] input,:root[data-theme="nb"] input,:root[data-theme="b"] input,:root[data-theme="db"] input,:root[data-theme="p"] input,:root[data-theme="m"] input,:root[data-theme="mp"] input,:root[data-theme="cp"] input,:root[data-theme="flames"] input,:root[data-theme="ocean"] input,:root[data-theme="grass"] input,:root[data-theme="cherry-bloom"] input,:root[data-theme="r"] select,:root[data-theme="o"] select,:root[data-theme="y"] select,:root[data-theme="g"] select,:root[data-theme="ng"] select,:root[data-theme="nb"] select,:root[data-theme="b"] select,:root[data-theme="db"] select,:root[data-theme="p"] select,:root[data-theme="m"] select,:root[data-theme="mp"] select,:root[data-theme="cp"] select,:root[data-theme="flames"] select,:root[data-theme="ocean"] select,:root[data-theme="grass"] select,:root[data-theme="cherry-bloom"] select,:root[data-theme="r"] textarea,:root[data-theme="o"] textarea,:root[data-theme="y"] textarea,:root[data-theme="g"] textarea,:root[data-theme="ng"] textarea,:root[data-theme="nb"] textarea,:root[data-theme="b"] textarea,:root[data-theme="db"] textarea,:root[data-theme="p"] textarea,:root[data-theme="m"] textarea,:root[data-theme="mp"] textarea,:root[data-theme="cp"] textarea,:root[data-theme="flames"] textarea,:root[data-theme="ocean"] textarea,:root[data-theme="grass"] textarea,:root[data-theme="cherry-bloom"] textarea{background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
 :root[data-theme="r"] .muted,:root[data-theme="o"] .muted,:root[data-theme="y"] .muted,:root[data-theme="g"] .muted,:root[data-theme="ng"] .muted,:root[data-theme="nb"] .muted,:root[data-theme="b"] .muted,:root[data-theme="db"] .muted,:root[data-theme="p"] .muted,:root[data-theme="m"] .muted,:root[data-theme="mp"] .muted,:root[data-theme="cp"] .muted,:root[data-theme="flames"] .muted,:root[data-theme="ocean"] .muted,:root[data-theme="grass"] .muted,:root[data-theme="cherry-bloom"] .muted{color:var(--theme-muted)}
 :root[data-theme="flames"] .toolbox-heading,:root[data-theme="ocean"] .toolbox-heading,:root[data-theme="grass"] .toolbox-heading,:root[data-theme="cherry-bloom"] .toolbox-heading{background:var(--theme-gradient);border-color:var(--theme-border)}
+
+/* DW Bot dashboard — web interface preview */
+.dwbot-home-card{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(115deg,rgba(139,92,246,.17),rgba(34,211,238,.07),var(--panel-glass))}
+.dwbot-home-card h2{margin:4px 0 7px}
+.dwbot-heading{background:linear-gradient(115deg,rgba(139,92,246,.22),rgba(34,211,238,.09),var(--panel-glass))}
+.dwbot-status-panel{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.dwbot-status-pill{flex:none;display:inline-flex;align-items:center;border:1px solid #9a713b;background:#6f4c201f;color:#f2c78c;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+.dwbot-cards .card{cursor:default;min-height:190px}
+.dwbot-cards .card:hover{transform:none}
+.dwbot-card-icon{font-size:25px;margin-bottom:12px}
+.dwbot-card-state{display:inline-block;margin-top:14px;color:#aeb8ff;font-size:12px;font-weight:700}
+.dwbot-security-panel ul{line-height:1.8;padding-left:22px;color:#cbd1df}
+:root[data-theme="light"] .dwbot-security-panel ul{color:#39445a}
+:root[data-theme="light"] .dwbot-status-pill{color:#80531c;background:#fff6e8;border-color:#d7b77f}
+@media(max-width:650px){.dwbot-home-card,.dwbot-status-panel{align-items:flex-start;flex-direction:column}}
