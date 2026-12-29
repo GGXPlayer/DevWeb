@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111319">
+<meta name="description" content="Browse and download official Dev Web desktop releases.">
+<title>Dev Web — Desktop Releases</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;background:#111319;color:#f3f4f8}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#29315a 0,transparent 42%),#111319}
+header,main,footer{max-width:1100px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:26px;padding-bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand span{color:#9ba7ff}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#c8ceff;text-decoration:none}a:hover{text-decoration:underline}
+main{padding-top:52px;padding-bottom:80px}.eyebrow{color:#aab3ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}
+h1{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:14px 0}.lead{font-size:17px;line-height:1.6;color:#b8bdca;max-width:700px}
+.panel,.release{background:#1c202a;border:1px solid #343a4a;border-radius:14px;padding:22px;margin:22px 0}.release{padding:20px}.release h2{font-size:21px;margin:0 0 8px}.meta,.muted{color:#aeb4c2}.meta{font-size:13px;margin:8px 0 16px}.notes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#d2d7e2}
+.assets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}.asset{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #42495d;border-radius:9px;background:#171b24;overflow-wrap:anywhere}.asset strong{font-size:14px}.asset span{font-size:12px;color:#aeb4c2}
+.btn{display:inline-block;padding:10px 15px;border-radius:8px;background:#6977ff;color:white;font-weight:700}.status{padding:16px;border-radius:10px;background:#1a1e29;color:#b9bfce;line-height:1.6}.error{border-left:3px solid #f07886}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}button{font:inherit;border:0;border-radius:8px;padding:10px 15px;background:#6977ff;color:#fff;font-weight:700;cursor:pointer}
+footer{padding-bottom:32px;color:#858c9c;font-size:13px}@media(max-width:600px){header{align-items:flex-start;flex-direction:column}main{padding-top:34px}.panel,.release{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⌘ <span>Dev</span> Web</div><nav><a href="../">Home</a><a href="https://github.com/GGXPlayer/DevWeb" target="_blank" rel="noopener noreferrer">GitHub repository</a></nav></header>
+<main>
+<p class="eyebrow">OFFICIAL DESKTOP DOWNLOADS</p><h1>DevWeb Desktop Releases</h1>
+<p class="lead">Browse published versions of DevWeb and download the original desktop installers. Release details and files are loaded directly from the official GitHub Releases API.</p>
+<section class="panel"><h2>Latest release</h2><div id="latest" class="status" aria-live="polite">Loading published releases…</div></section>
+<section><h2>Older releases</h2><div id="older" class="status">Loading releases…</div></section>
+<div id="error" role="alert"></div>
+</main>
+<footer>Dev Web · Open-source project · <a href="../">Return to the main website</a></footer>
+<script>
+const API="https://api.github.com/repos/GGXPlayer/DevWeb/releases?per_page=100";
+const latest=document.getElementById("latest"),older=document.getElementById("older"),errorBox=document.getElementById("error");
+function formatSize(bytes){if(!Number.isFinite(bytes)||bytes<0)return "Size unavailable";const units=["B","KB","MB","GB"];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return (i?n.toFixed(1):n.toString())+" "+units[i];}
+function makeRelease(release,isLatest){
+ const card=document.createElement("article");card.className="release";
+ const title=document.createElement("h2");title.textContent=release.name||release.tag_name||"Untitled release";
+ const meta=document.createElement("p");meta.className="meta";const date=release.published_at?new Date(release.published_at).toLocaleDateString():"Publication date unavailable";meta.textContent=(release.tag_name||"Version unavailable")+" · "+date+(isLatest?" · Latest":"");
+ const notes=document.createElement("p");notes.className="notes";notes.textContent=release.body||"No release notes were provided.";
+ const files=document.createElement("div");files.className="assets";
+ const assets=Array.isArray(release.assets)?release.assets:[];
+ if(!assets.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No downloadable files are attached to this release.";files.append(empty);}
+ assets.forEach(asset=>{if(!asset.browser_download_url||!/^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//i.test(asset.browser_download_url))return;
+ const link=document.createElement("a");link.className="asset";link.href=asset.browser_download_url;link.rel="noopener noreferrer";link.setAttribute("aria-label","Download "+(asset.name||"release file"));
+ const name=document.createElement("strong");name.textContent="↓ "+(asset.name||"Download file");const size=document.createElement("span");size.textContent=formatSize(Number(asset.size));link.append(name,size);files.append(link);});
+ const heading=document.createElement("h3");heading.textContent="Available downloads";heading.style.fontSize="15px";heading.style.margin="18px 0 8px";
+ card.append(title,meta,notes,heading,files);return card;
+}
+function showError(message){errorBox.replaceChildren();const box=document.createElement("div");box.className="status error";box.textContent=message+" ";const retry=document.createElement("button");retry.textContent="Retry";retry.addEventListener("click",loadReleases);box.append(retry);errorBox.append(box);}
+async function loadReleases(){
+ errorBox.replaceChildren();latest.textContent="Loading published releases…";older.textContent="Loading releases…";
+ try{
+  const response=await fetch(API,{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok){if(response.status===403||response.status===429)throw new Error("GitHub API rate limit reached. Please wait a little and retry.");throw new Error("GitHub API request failed (HTTP "+response.status+").");}
+  const data=await response.json();if(!Array.isArray(data))throw new Error("GitHub returned an unexpected release list.");
+  const published=data.filter(item=>item&&!item.draft).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
+  const stable=published.find(item=>!item.prerelease);
+  latest.replaceChildren(stable?makeRelease(stable,true):Object.assign(document.createElement("p"),{className:"muted",textContent:"No stable published releases are available yet."}));
+  const previous=published.filter(item=>!stable||item.id!==stable.id);
+  older.replaceChildren();if(!previous.length){older.textContent="No older published releases are available yet.";}else previous.forEach(item=>older.append(makeRelease(item,false)));
+ }catch(err){latest.textContent="Release information could not be loaded.";older.textContent="";showError(err&&err.message?err.message:"A network error occurred.");}
+}
+loadReleases();
+</script>
+</body></html>
