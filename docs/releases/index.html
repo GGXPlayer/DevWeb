@@ -55,9 +55,9 @@ async function loadReleases(){
   if(!response.ok){if(response.status===403||response.status===429)throw new Error("GitHub API rate limit reached. Please wait a little and retry.");throw new Error("GitHub API request failed (HTTP "+response.status+").");}
   const data=await response.json();if(!Array.isArray(data))throw new Error("GitHub returned an unexpected release list.");
   const published=data.filter(item=>item&&!item.draft).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
-  const stable=published.find(item=>!item.prerelease);
-  latest.replaceChildren(stable?makeRelease(stable,true):Object.assign(document.createElement("p"),{className:"muted",textContent:"No stable published releases are available yet."}));
-  const previous=published.filter(item=>!stable||item.id!==stable.id);
+  const newest=published[0];
+  latest.replaceChildren(newest?makeRelease(newest,true):Object.assign(document.createElement("p"),{className:"muted",textContent:"No published releases are available yet."}));
+  const previous=published.filter(item=>!newest||item.id!==newest.id);
   older.replaceChildren();if(!previous.length){older.textContent="No older published releases are available yet.";}else previous.forEach(item=>older.append(makeRelease(item,false)));
  }catch(err){latest.textContent="Release information could not be loaded.";older.textContent="";showError(err&&err.message?err.message:"A network error occurred.");}
 }
