@@ -512,26 +512,43 @@ function openWebsite(name,url) {
     go.onclick = navigate;
     address.addEventListener("keydown", event => { if (event.key === "Enter") navigate(); });
 
-    const splitColorFallback = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || (document.documentElement.dataset.theme === "light" ? "#5865f2" : "#a855f7");
+    const splitColorFallback = () => {
+        const styles = getComputedStyle(document.documentElement);
+        return styles.getPropertyValue("--theme-accent").trim() || styles.getPropertyValue("--accent").trim() || "#7785ff";
+    };
     const updateSplitWebsiteColor = async () => {
         const workspace = document.getElementById("workspace");
         if (!workspace) return;
+        const themeColor = splitColorFallback();
         let websiteColor = "";
         try {
-            // Read only the site's declared theme-color metadata and its root background.
-            // If the embedded page denies access or exposes no useful color, use DevWeb's accent.
-            const colors = await view.executeJavaScript("(() => { const meta = document.querySelector('meta[name=theme-color]'); const bg = getComputedStyle(document.body).backgroundColor; const rootBg = getComputedStyle(document.documentElement).backgroundColor; return { meta: meta?.content || '', bg: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : rootBg }; })()", true);
-            const valid = value => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value).trim()) || /^rgba?\(/i.test(String(value).trim());
-            websiteColor = valid(colors?.meta) ? colors.meta : (valid(colors?.bg) && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(colors.bg) ? colors.bg : "");
+            // Read only public theme metadata and computed page background from the guest.
+            // If the guest blocks access or has no useful color, keep the neutral fallback.
+            const colors = await view.executeJavaScript(
+                "(() => { const meta = document.querySelector('meta[name=theme-color]'); const body = document.body ? getComputedStyle(document.body).backgroundColor : ''; const root = getComputedStyle(document.documentElement).backgroundColor; return { meta: meta ? meta.content : '', bg: body && body !== 'rgba(0, 0, 0, 0)' ? body : root }; })()",
+                true
+            );
+            const valid = value => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value || "").trim()) || /^rgba?\(/i.test(String(value || "").trim());
+            websiteColor = valid(colors && colors.meta) ? colors.meta : (valid(colors && colors.bg) && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(colors.bg) ? colors.bg : "");
         } catch (error) {
-            console.debug("Website theme color unavailable; using DevWeb accent.", error);
+            console.debug("Website theme color unavailable; using fallback.", error);
         }
-        workspace.style.setProperty("--split-site-color", websiteColor || splitColorFallback());
-        workspace.style.setProperty("--split-theme-color", splitColorFallback());
+        workspace.style.setProperty("--split-site-color", websiteColor || "#526078");
+        workspace.style.setProperty("--split-theme-color", themeColor);
     };
     view.addEventListener("dom-ready", updateSplitWebsiteColor);
+    view.addEventListener("did-stop-loading", updateSplitWebsiteColor);
     view.addEventListener("did-navigate", event => { address.value = event.url; updateSplitWebsiteColor(); });
     view.addEventListener("did-navigate-in-page", event => { address.value = event.url; updateSplitWebsiteColor(); });
+    page.__refreshSplitWebsiteColor = updateSplitWebsiteColor;
+    if (!window.__devWebSplitThemeObserver) {
+        window.__devWebSplitThemeObserver = new MutationObserver(() => {
+            document.querySelectorAll(".website-page").forEach(browserPage => {
+                if (browserPage.__refreshSplitWebsiteColor) browserPage.__refreshSplitWebsiteColor();
+            });
+        });
+        window.__devWebSplitThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+    }
     view.addEventListener("did-fail-load", event => {
         if (event.errorCode !== -3) console.warn("Navigation failed:",event.errorDescription);
     });
