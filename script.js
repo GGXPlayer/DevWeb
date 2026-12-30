@@ -1007,20 +1007,40 @@ async function checkDevWebUpdate() {
     }
     updateUpdaterButtons("checking");
     const selector = document.getElementById("updateVersionSelect");
-    const result = await window.devWebUpdater.checkForUpdates(selector && selector.value ? selector.value : undefined);
-    if (result && result.status === "available") updateUpdaterButtons("available");
-    else updateUpdaterButtons(result && result.status ? result.status : "error");
-    if (result && result.message) setUpdaterStatus(result.message);
+    try {
+        const result = await window.devWebUpdater.checkForUpdates(selector && selector.value ? selector.value : undefined);
+        if (result && result.status === "available") updateUpdaterButtons("available");
+        else updateUpdaterButtons(result && result.status ? result.status : "error");
+        if (result && result.message) setUpdaterStatus(result.message);
+    } catch (error) {
+        updateUpdaterButtons("error");
+        setUpdaterStatus("Could not check for updates: " + error.message);
+    }
 }
 async function downloadDevWebUpdate() {
     if (!window.devWebUpdater) return;
     updateUpdaterButtons("downloading");
-    const result = await window.devWebUpdater.downloadUpdate();
-    updateUpdaterButtons(result && result.status ? result.status : "error");
+    try {
+        const result = await window.devWebUpdater.downloadUpdate();
+        updateUpdaterButtons(result && result.status ? result.status : "error");
+        if (result && result.message) setUpdaterStatus(result.message);
+    } catch (error) {
+        updateUpdaterButtons("error");
+        setUpdaterStatus("Download failed: " + error.message);
+    }
 }
 async function installDevWebUpdate() {
     if (!window.devWebUpdater) return;
-    await window.devWebUpdater.installUpdate();
+    try {
+        const result = await window.devWebUpdater.installUpdate();
+        if (result && result.status === "error") {
+            updateUpdaterButtons("error");
+            setUpdaterStatus(result.message || "The update could not be started.");
+        }
+    } catch (error) {
+        updateUpdaterButtons("error");
+        setUpdaterStatus("Could not start the installer: " + error.message);
+    }
 }
 function initializeUpdater() {
     if (!window.devWebUpdater) return;
