@@ -270,3 +270,14 @@ button:hover { filter:brightness(1.12); transform:translateY(-1px); }
 :root[data-theme="light"] .dwbot-security-panel ul{color:#39445a}
 :root[data-theme="light"] .dwbot-status-pill{color:#80531c;background:#fff6e8;border-color:#d7b77f}
 @media(max-width:650px){.dwbot-home-card,.dwbot-status-panel{align-items:flex-start;flex-direction:column}}
+
+/* Responsive layout and Android / Pixel-sized screens */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+main{width:100%;max-width:100%;min-width:0}
+#tabs{scrollbar-width:thin}
+#accountButton{background:#343943;border:0;color:inherit;padding:9px 12px;border-radius:7px;cursor:pointer;flex:none}
+.account-security-list{padding-left:22px;line-height:1.75;color:var(--theme-muted,#b8bdca)}
+@media(max-width:900px){header{padding:0 12px;gap:8px}.logo{font-size:17px}#tabs{gap:4px}.tab{padding:8px 9px;gap:8px}main{padding-left:14px;padding-right:14px}.tool-grid,.dwbot-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}}
+@media(max-width:640px){body{font-size:14px}header{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 10px;gap:7px}.logo{flex:1;min-width:110px}#tabs{order:3;flex:0 0 100%;height:42px;width:100%;padding-bottom:2px}.tab{font-size:12px;padding:7px 9px}#addTab,#accountButton,#settingsButton{min-width:38px;min-height:38px;padding:7px 10px}#languageBar{padding:9px 12px;gap:8px;flex-wrap:wrap}#languageBar select{max-width:100%;min-width:0}main{padding:16px 10px 32px}.page{min-width:0;width:100%}h1{font-size:clamp(26px,7vw,38px);overflow-wrap:anywhere}h2{font-size:19px}.home-heading-row,.toolbox-heading,.settings-heading{gap:12px;align-items:flex-start;flex-wrap:wrap}.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.cards,.tool-grid{grid-template-columns:minmax(0,1fr)!important}.panel,.card{min-width:0;padding:14px}.button-row{flex-wrap:wrap}button,select,input,textarea{max-width:100%}.tool-input,.tool-field,.settings-control{width:100%;max-width:100%}.editor-layout,.workspace-layout,.split-layout{grid-template-columns:minmax(0,1fr)!important}pre,code{overflow-wrap:anywhere}.dwbot-home-card,.dwbot-status-panel{align-items:stretch;flex-direction:column}.home-clock{max-width:100%}}
+@media(max-width:390px){.home-shortcuts{grid-template-columns:minmax(0,1fr)}.logo{font-size:15px}#addTab,#accountButton,#settingsButton{min-width:34px;padding:6px 8px}.panel,.card{padding:12px}}
