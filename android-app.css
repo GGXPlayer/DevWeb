@@ -1,12 +1,15 @@
 /* Native Android presentation: compact touch-first controls. */
 html,body{min-width:0!important;width:100%;min-height:100%;overscroll-behavior-y:contain}
 body{padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:100;min-height:58px;height:auto;padding:8px 12px;gap:8px;flex-wrap:wrap}
-#tabs{order:3;flex:1 0 100%;min-height:38px;max-height:44px}
-.tab{min-height:38px;padding:8px 11px}
-#addTab{margin-left:auto;min-width:42px;min-height:42px}
-#accountButton,#settingsButton{min-width:42px;min-height:42px;padding:8px}
-#languageBar{position:sticky;top:58px;z-index:90;padding:8px 12px;flex-wrap:wrap}
+/* Keep the app below Android's status bar and arrange header controls cleanly. */
+header{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"logo add account settings" "tabs tabs tabs tabs";align-items:center;min-height:0;height:auto;padding:max(24px,env(safe-area-inset-top)) 12px 8px;gap:8px;background:var(--header-bg,var(--bg,#101326))}
+header .logo{grid-area:logo;min-width:0}
+#tabs{grid-area:tabs;display:flex;flex:0 1 auto;min-width:0;width:100%;min-height:40px;max-height:46px;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;scrollbar-width:thin}
+#tabs .tab{flex:0 0 auto;min-height:38px;padding:8px 11px}
+#addTab{grid-area:add;margin-left:0;min-width:42px;min-height:42px}
+#accountButton{grid-area:account;min-width:42px;min-height:42px;padding:8px}
+#settingsButton{grid-area:settings;min-width:42px;min-height:42px;padding:8px}
+#languageBar{position:sticky;top:0;z-index:90;padding:8px 12px;flex-wrap:wrap}
 main{padding:12px!important}
 h1{font-size:clamp(23px,6vw,30px);line-height:1.2}
 h2{font-size:18px}
