@@ -22,3 +22,27 @@ contextBridge.exposeInMainWorld("devWebUpdater", {
         return () => ipcRenderer.removeListener("devweb-updater:status", listener);
     }
 });
+
+let pendingAuthCallback = null;
+let authCallbackListener = null;
+ipcRenderer.on("devweb-auth:callback", (_event, url) => {
+    if (typeof url !== "string" || !url.startsWith("devweb://auth/callback")) return;
+    if (authCallbackListener) authCallbackListener(url);
+    else pendingAuthCallback = url;
+});
+
+contextBridge.exposeInMainWorld("devWebAuth", {
+    openExternal: url => ipcRenderer.invoke("devweb-auth:open-external", url),
+    onAuthCallback: callback => {
+        if (typeof callback !== "function") return () => {};
+        authCallbackListener = callback;
+        if (pendingAuthCallback) {
+            const pending = pendingAuthCallback;
+            pendingAuthCallback = null;
+            callback(pending);
+        }
+        return () => {
+            if (authCallbackListener === callback) authCallbackListener = null;
+        };
+    }
+});

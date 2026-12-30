@@ -19,7 +19,9 @@
       "script.js",
       "main.js",
       "preload.js",
-      "package.json"
+      "package.json",
+      "docs/app/auth-config.js",
+      "docs/app/auth-client.js"
     ],
     "win": {
       "icon": "build/icon.svg",

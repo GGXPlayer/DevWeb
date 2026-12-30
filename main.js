@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs/promises");
@@ -7,6 +7,14 @@ let mainWindow;
 let availableUpdate = null;
 let downloadedInstaller = null;
 let updateBusy = false;
+let pendingAuthCallback = null;
+function validAuthUrl(value){try{const u=new URL(value);return u.protocol==="devweb:"&&u.hostname==="auth"&&u.pathname==="/callback";}catch{return false;}}
+function deliverAuthUrl(value){if(!validAuthUrl(value))return;if(mainWindow&&!mainWindow.isDestroyed()){if(mainWindow.webContents.isLoading())mainWindow.webContents.once("did-finish-load",()=>mainWindow&&!mainWindow.isDestroyed()&&mainWindow.webContents.send("devweb-auth:callback",value));else mainWindow.webContents.send("devweb-auth:callback",value);}else pendingAuthCallback=value;}
+function handleSecondInstance(argv){const url=argv.find(validAuthUrl);if(url)deliverAuthUrl(url);if(mainWindow&&!mainWindow.isDestroyed()){if(mainWindow.isMinimized())mainWindow.restore();mainWindow.focus();}}
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) app.quit();
+else app.setAsDefaultProtocolClient("devweb");app.on("second-instance",(_event,argv)=>handleSecondInstance(argv));app.on("open-url",(event,url)=>{event.preventDefault();deliverAuthUrl(url);});
+if(process.argv.some(validAuthUrl))handleSecondInstance(process.argv);
 
 function sendUpdaterStatus(status, message, extra = {}) {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -185,10 +193,13 @@ function createWindow() {
     });
     mainWindow.loadFile("index.html");
     mainWindow.webContents.once("did-finish-load", () => {
+        if (pendingAuthCallback) { mainWindow.webContents.send("devweb-auth:callback",pendingAuthCallback); pendingAuthCallback=null; }
         if (app.isPackaged) setTimeout(() => checkForUpdates(), 4500);
     });
     mainWindow.on("closed", () => { mainWindow = null; });
 }
+
+ipcMain.handle("devweb-auth:open-external",async(_event,target)=>{let url;try{url=new URL(target);}catch{throw new Error("Invalid sign-in URL.");}if(url.protocol!=="https:")throw new Error("Only HTTPS sign-in links can be opened.");await shell.openExternal(url.toString());return true;});
 
 ipcMain.on("devweb-window:theme", (_event, theme) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -215,7 +226,7 @@ ipcMain.handle("devweb-updater:list", () => listAvailableReleases());
 ipcMain.handle("devweb-updater:download", () => downloadUpdate());
 ipcMain.handle("devweb-updater:install", () => installUpdate());
 
-app.whenReady().then(createWindow);
+if (hasSingleInstanceLock) app.whenReady().then(createWindow);
 app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
