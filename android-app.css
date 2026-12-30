@@ -34,4 +34,6 @@ textarea{min-height:210px;height:38vh;resize:vertical}
 .auth-input,.settings-control,.tool-field{width:100%;max-width:none;min-height:44px}
 .desktop-only{display:none!important}
 #output,#runnerOutput,.tool-output{overflow-wrap:anywhere}
+.android-update-panel .button-row{display:flex;flex-wrap:wrap}
+.android-update-panel button{flex:1 1 145px}
 @media(min-width:700px){main{max-width:900px;margin:0 auto}.cards,.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
