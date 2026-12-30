@@ -9,8 +9,10 @@ let downloadedInstaller = null;
 let updateBusy = false;
 let pendingAuthCallback = null;
 function validAuthUrl(value){try{const u=new URL(value);return u.protocol==="devweb:"&&u.hostname==="auth"&&u.pathname==="/callback";}catch{return false;}}
-function deliverAuthUrl(value){if(!validAuthUrl(value))return;if(mainWindow&&!mainWindow.isDestroyed()&&!mainWindow.webContents.isLoading())mainWindow.webContents.send("devweb-auth:callback",value);else pendingAuthCallback=value;}
+function deliverAuthUrl(value){if(!validAuthUrl(value))return;if(mainWindow&&!mainWindow.isDestroyed()){if(mainWindow.webContents.isLoading())mainWindow.webContents.once("did-finish-load",()=>mainWindow&&!mainWindow.isDestroyed()&&mainWindow.webContents.send("devweb-auth:callback",value));else mainWindow.webContents.send("devweb-auth:callback",value);}else pendingAuthCallback=value;}
 function handleSecondInstance(argv){const url=argv.find(validAuthUrl);if(url)deliverAuthUrl(url);if(mainWindow&&!mainWindow.isDestroyed()){if(mainWindow.isMinimized())mainWindow.restore();mainWindow.focus();}}
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) app.quit();
 app.setAsDefaultProtocolClient("devweb");app.on("second-instance",(_event,argv)=>handleSecondInstance(argv));app.on("open-url",(event,url)=>{event.preventDefault();deliverAuthUrl(url);});
 if(process.platform==="win32")handleSecondInstance(process.argv);
 
@@ -224,7 +226,7 @@ ipcMain.handle("devweb-updater:list", () => listAvailableReleases());
 ipcMain.handle("devweb-updater:download", () => downloadUpdate());
 ipcMain.handle("devweb-updater:install", () => installUpdate());
 
-app.whenReady().then(createWindow);
+if (hasSingleInstanceLock) app.whenReady().then(createWindow);
 app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
