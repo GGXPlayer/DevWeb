@@ -1,4 +1,4 @@
-const CACHE_NAME = "devweb-web-v2";
+const CACHE_NAME = "devweb-web-v3";
 const APP_SHELL = ["./", "./index.html", "./style.css", "./script.js", "./auth-config.js", "./auth-client.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
