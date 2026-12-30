@@ -1,11 +1,14 @@
 {
   "name": "dev-web",
   "version": "1.2.6",
-  "description": "Dev Web desktop development workspace",
+  "description": "Dev Web desktop and Android development workspace",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "android:prepare": "node scripts/prepare-android.js",
+    "android:sync": "npm run android:prepare && npx cap sync android",
+    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
   "build": {
     "appId": "com.ggplayer.devweb",
@@ -51,7 +54,12 @@
       "maintainer": "GGXPlayer"
     }
   },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
   "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
     "electron": "^45.8.2"
   },
   "license": "MIT"
