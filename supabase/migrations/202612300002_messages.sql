@@ -83,13 +83,13 @@ drop policy if exists "Members can read conversation membership" on public.devwe
 create policy "Members can read conversation membership" on public.devweb_conversation_members
   for select to authenticated using (
     exists (select 1 from public.devweb_conversation_members mine
-      where mine.conversation_id = conversation_id and mine.user_id = auth.uid())
+      where mine.conversation_id = public.devweb_conversation_members.conversation_id and mine.user_id = auth.uid())
   );
 drop policy if exists "Members can read messages" on public.devweb_messages;
 create policy "Members can read messages" on public.devweb_messages
   for select to authenticated using (
     exists (select 1 from public.devweb_conversation_members m
-      where m.conversation_id = conversation_id and m.user_id = auth.uid())
+      where m.conversation_id = public.devweb_messages.conversation_id and m.user_id = auth.uid())
   );
 drop policy if exists "Members can send allowed messages" on public.devweb_messages;
 create policy "Members can send allowed messages" on public.devweb_messages
@@ -264,3 +264,65 @@ grant execute on function public.devweb_search_users(text),
   public.devweb_block_user(uuid), public.devweb_unblock_user(uuid),
   public.devweb_create_direct_conversation(uuid), public.devweb_create_group_conversation(text,uuid[])
   to authenticated;
+
+create or replace function public.devweb_list_friends()
+returns table(user_id uuid, username text)
+language sql stable security definer set search_path = ''
+as $$
+  select p.user_id,p.username
+  from public.devweb_friendships f
+  join public.devweb_profiles p on p.user_id =
+    case when f.user_low=auth.uid() then f.user_high else f.user_low end
+  where auth.uid() in (f.user_low,f.user_high)
+  order by lower(p.username);
+$$;
+
+create or replace function public.devweb_list_requests()
+returns table(request_id uuid, sender_id uuid, username text, created_at timestamptz)
+language sql stable security definer set search_path = ''
+as $$
+  select r.id,r.sender_id,p.username,r.created_at
+  from public.devweb_friend_requests r
+  join public.devweb_profiles p on p.user_id=r.sender_id
+  where r.receiver_id=auth.uid() and r.status='pending'
+    and not exists(select 1 from public.devweb_blocks b where
+      (b.blocker_id=auth.uid() and b.blocked_id=r.sender_id)
+      or (b.blocker_id=r.sender_id and b.blocked_id=auth.uid()))
+  order by r.created_at desc;
+$$;
+
+create or replace function public.devweb_list_conversations()
+returns table(conversation_id uuid, kind text, title text, display_name text, last_message text, last_message_at timestamptz)
+language sql stable security definer set search_path = ''
+as $$
+  select c.id,c.kind,c.title,
+    case when c.kind='group' then c.title else coalesce(other.username,'Direct message') end,
+    latest.body,latest.created_at
+  from public.devweb_conversations c
+  join public.devweb_conversation_members mine on mine.conversation_id=c.id and mine.user_id=auth.uid()
+  left join lateral (
+    select p.username from public.devweb_conversation_members m
+    join public.devweb_profiles p on p.user_id=m.user_id
+    where m.conversation_id=c.id and m.user_id<>auth.uid()
+    order by lower(p.username) limit 1
+  ) other on true
+  left join lateral (
+    select msg.body,msg.created_at from public.devweb_messages msg
+    where msg.conversation_id=c.id order by msg.created_at desc limit 1
+  ) latest on true
+  order by coalesce(latest.created_at,c.created_at) desc;
+$$;
+
+create or replace function public.devweb_list_blocks()
+returns table(user_id uuid, username text)
+language sql stable security definer set search_path = ''
+as $$
+  select p.user_id,p.username from public.devweb_blocks b
+  join public.devweb_profiles p on p.user_id=b.blocked_id
+  where b.blocker_id=auth.uid() order by lower(p.username);
+$$;
+
+revoke all on function public.devweb_list_friends(), public.devweb_list_requests(),
+  public.devweb_list_conversations(), public.devweb_list_blocks() from public, anon;
+grant execute on function public.devweb_list_friends(), public.devweb_list_requests(),
+  public.devweb_list_conversations(), public.devweb_list_blocks() to authenticated;
