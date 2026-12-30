@@ -1,5 +1,5 @@
-const CACHE_NAME = "devweb-web-v1";
-const APP_SHELL = ["./", "./index.html", "./style.css", "./script.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "devweb-web-v2";
+const APP_SHELL = ["./", "./index.html", "./style.css", "./script.js", "./auth-config.js", "./auth-client.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
