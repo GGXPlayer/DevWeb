@@ -1,5 +1,8 @@
 const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const { spawn } = require("child_process");
+const { Readable, Transform } = require("stream");
+const { pipeline } = require("stream/promises");
+const { createWriteStream } = require("fs");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -111,67 +114,112 @@ async function downloadUpdate() {
     }
     if (updateBusy) return { status: "busy" };
     updateBusy = true;
+    let partialPath = null;
     try {
-        sendUpdaterStatus("downloading", "Downloading Dev Web v" + availableUpdate.version + "…");
-        const response = await fetch(availableUpdate.url, {
+        const update = availableUpdate;
+        sendUpdaterStatus("downloading", "Downloading Dev Web v" + update.version + "…", { percent: 0 });
+        const response = await fetch(update.url, {
             redirect: "follow",
             headers: { "User-Agent": "Dev-Web-Updater" },
-            signal: AbortSignal.timeout(180000)
+            signal: AbortSignal.timeout(300000)
         });
-        if (!response.ok) throw new Error("Download returned HTTP " + response.status);
+        if (!response.ok || !response.body) throw new Error("Download returned HTTP " + response.status);
         const finalUrl = new URL(response.url);
         if (finalUrl.protocol !== "https:" || !["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"].includes(finalUrl.hostname)) {
             throw new Error("The download location could not be verified.");
         }
-        const data = Buffer.from(await response.arrayBuffer());
-        if (data.length < 1024 * 1024 || data.subarray(0, 2).toString("ascii") !== "MZ") {
-            throw new Error("The downloaded file does not look like a valid Windows installer.");
+        const expectedSize = Number(response.headers.get("content-length")) || update.size || 0;
+        const filePath = path.join(app.getPath("temp"), "Dev-Web-Setup-" + update.version + ".exe");
+        partialPath = filePath + ".part";
+        let received = 0;
+        let lastPercent = -1;
+        const progress = new Transform({
+            transform(chunk, _encoding, callback) {
+                received += chunk.length;
+                const percent = expectedSize ? Math.min(99, Math.floor(received / expectedSize * 100)) : null;
+                if (percent !== null && percent !== lastPercent) {
+                    lastPercent = percent;
+                    sendUpdaterStatus("downloading", "Downloading Dev Web v" + update.version + "… " + percent + "%", { version: update.version, percent });
+                }
+                callback(null, chunk);
+            }
+        });
+        await pipeline(Readable.fromWeb(response.body), progress, createWriteStream(partialPath, { flags: "w", mode: 0o600 }));
+        if (received < 1024 * 1024 || (expectedSize && received !== expectedSize)) {
+            throw new Error("The installer download was incomplete. Please try again.");
         }
-        const filePath = path.join(app.getPath("temp"), "Dev-Web-Setup-" + availableUpdate.version + ".exe");
-        await fs.writeFile(filePath, data, { mode: 0o600 });
+        const handle = await fs.open(partialPath, "r");
+        try {
+            const header = Buffer.alloc(2);
+            await handle.read(header, 0, 2, 0);
+            if (header.toString("ascii") !== "MZ") throw new Error("The downloaded file is not a valid Windows installer.");
+        } finally {
+            await handle.close();
+        }
+        await fs.rename(partialPath, filePath);
+        partialPath = null;
         downloadedInstaller = filePath;
-        sendUpdaterStatus("downloaded", "Update downloaded. Choose Install and restart to run the installer.", { version: availableUpdate.version });
-        return { status: "downloaded", version: availableUpdate.version };
+        sendUpdaterStatus("downloaded", "Update downloaded and verified. Choose Install and restart.", { version: update.version, percent: 100 });
+        return { status: "downloaded", version: update.version };
     } catch (error) {
+        if (partialPath) await fs.rm(partialPath, { force: true }).catch(() => {});
         sendUpdaterStatus("error", "Update download failed: " + error.message);
         return { status: "error", message: error.message };
     } finally {
         updateBusy = false;
     }
 }
-
 async function installUpdate() {
     if (process.platform !== "win32" || !downloadedInstaller) {
         return { status: "error", message: "Download the update before installing it." };
     }
+    if (updateBusy) return { status: "busy" };
+    updateBusy = true;
     const installer = downloadedInstaller;
-
-    // Launch the NSIS installer in silent mode. Waiting for the spawn event
-    // before quitting prevents the installer and the running app from racing
-    // each other while Windows replaces application files.
+    const executable = process.execPath;
+    const helperPath = path.join(app.getPath("temp"), "Dev-Web-Update-" + Date.now() + ".ps1");
+    const quotePowerShell = value => "'" + String(value).replace(/'/g, "''") + "'";
+    const helper = [
+        "$ErrorActionPreference = 'Stop'",
+        "$parentId = " + process.pid,
+        "$installer = " + quotePowerShell(installer),
+        "$app = " + quotePowerShell(executable),
+        "while (Get-Process -Id $parentId -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 250 }",
+        "$result = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru",
+        "if ($result.ExitCode -ne 0) { Start-Process -FilePath $app; exit $result.ExitCode }",
+        "Start-Process -FilePath $app",
+        "Start-Sleep -Seconds 3",
+        "Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue",
+        "Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue"
+    ].join("\r\n");
+    try {
+        await fs.writeFile(helperPath, helper, { encoding: "utf8", mode: 0o600 });
+    } catch (error) {
+        updateBusy = false;
+        return { status: "error", message: "Could not prepare the update: " + error.message };
+    }
+    const powershell = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
     return await new Promise(resolve => {
         let settled = false;
-        const child = spawn(installer, ["/S"], {
+        const child = spawn(powershell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", helperPath], {
             detached: true,
             stdio: "ignore",
             windowsHide: true
         });
-
-        child.once("error", error => {
+        child.once("error", async error => {
             if (settled) return;
             settled = true;
-            sendUpdaterStatus("error", "Could not start the update installer: " + error.message);
+            updateBusy = false;
+            await fs.rm(helperPath, { force: true }).catch(() => {});
+            sendUpdaterStatus("error", "Could not start the update helper: " + error.message);
             resolve({ status: "error", message: error.message });
         });
-
         child.once("spawn", () => {
             if (settled) return;
             settled = true;
-            sendUpdaterStatus("installing", "Dev Web is closing. The update will install automatically and reopen the app when finished.");
             child.unref();
-            // Give Windows the process handle, then exit so NSIS can safely
-            // replace files. electron-builder's runAfterFinish relaunches it.
-            setTimeout(() => app.quit(), 300);
+            sendUpdaterStatus("installing", "Closing Dev Web safely. The installer will wait for the app to exit, update the files, then reopen Dev Web.");
+            setTimeout(() => app.quit(), 150);
             resolve({ status: "installing" });
         });
     });
