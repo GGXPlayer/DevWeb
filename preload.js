@@ -6,8 +6,6 @@ const allowedStatuses = new Set([
 ]);
 
 contextBridge.exposeInMainWorld("devWebUpdater", {
-    openExternal: url => ipcRenderer.invoke("devweb-auth:open-external",url),
-    onAuthCallback: callback => { if(typeof callback!=="function")return()=>{};const listener=(_event,url)=>{if(typeof url==="string"&&url.startsWith("devweb://auth/callback"))callback(url);};ipcRenderer.on("devweb-auth:callback",listener);return()=>ipcRenderer.removeListener("devweb-auth:callback",listener);},
     setWindowTheme: theme => {
         if (["light", "dark", "neon", "red", "orange", "yellow", "green", "light-green", "blue", "light-blue", "purple", "magenta"].includes(theme)) ipcRenderer.send("devweb-window:theme", theme);
     },
@@ -22,5 +20,17 @@ contextBridge.exposeInMainWorld("devWebUpdater", {
         };
         ipcRenderer.on("devweb-updater:status", listener);
         return () => ipcRenderer.removeListener("devweb-updater:status", listener);
+    }
+});
+
+contextBridge.exposeInMainWorld("devWebAuth", {
+    openExternal: url => ipcRenderer.invoke("devweb-auth:open-external", url),
+    onAuthCallback: callback => {
+        if (typeof callback !== "function") return () => {};
+        const listener = (_event, url) => {
+            if (typeof url === "string" && url.startsWith("devweb://auth/callback")) callback(url);
+        };
+        ipcRenderer.on("devweb-auth:callback", listener);
+        return () => ipcRenderer.removeListener("devweb-auth:callback", listener);
     }
 });
