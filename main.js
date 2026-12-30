@@ -13,7 +13,7 @@ function deliverAuthUrl(value){if(!validAuthUrl(value))return;if(mainWindow&&!ma
 function handleSecondInstance(argv){const url=argv.find(validAuthUrl);if(url)deliverAuthUrl(url);if(mainWindow&&!mainWindow.isDestroyed()){if(mainWindow.isMinimized())mainWindow.restore();mainWindow.focus();}}
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) app.quit();
-app.setAsDefaultProtocolClient("devweb");app.on("second-instance",(_event,argv)=>handleSecondInstance(argv));app.on("open-url",(event,url)=>{event.preventDefault();deliverAuthUrl(url);});
+else app.setAsDefaultProtocolClient("devweb");app.on("second-instance",(_event,argv)=>handleSecondInstance(argv));app.on("open-url",(event,url)=>{event.preventDefault();deliverAuthUrl(url);});
 if(process.platform==="win32")handleSecondInstance(process.argv);
 
 function sendUpdaterStatus(status, message, extra = {}) {
