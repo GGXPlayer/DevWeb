@@ -14,7 +14,7 @@ function handleSecondInstance(argv){const url=argv.find(validAuthUrl);if(url)del
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) app.quit();
 else app.setAsDefaultProtocolClient("devweb");app.on("second-instance",(_event,argv)=>handleSecondInstance(argv));app.on("open-url",(event,url)=>{event.preventDefault();deliverAuthUrl(url);});
-if(process.platform==="win32")handleSecondInstance(process.argv);
+if(process.argv.some(validAuthUrl))handleSecondInstance(process.argv);
 
 function sendUpdaterStatus(status, message, extra = {}) {
     if (mainWindow && !mainWindow.isDestroyed()) {
