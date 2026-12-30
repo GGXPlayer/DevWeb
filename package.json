@@ -6,9 +6,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
-    "android:prepare": "node scripts/prepare-android.js",
-    "android:sync": "npm run android:prepare && npx cap sync android",
-    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+    "android:prepare": "node scripts/prepare-android.js"
   },
   "build": {
     "appId": "com.ggplayer.devweb",
@@ -54,12 +52,7 @@
       "maintainer": "GGXPlayer"
     }
   },
-  "dependencies": {
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
-  },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
     "electron": "^45.8.2"
   },
   "license": "MIT"
