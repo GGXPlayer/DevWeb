@@ -1,0 +1,8 @@
+{
+  "appId": "com.ggplayer.devweb",
+  "appName": "DevWeb",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
