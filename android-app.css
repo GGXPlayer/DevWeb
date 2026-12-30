@@ -1,0 +1,34 @@
+/* Native Android presentation: compact touch-first controls. */
+html,body{min-width:0!important;width:100%;min-height:100%;overscroll-behavior-y:contain}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:100;min-height:58px;height:auto;padding:8px 12px;gap:8px;flex-wrap:wrap}
+#tabs{order:3;flex:1 0 100%;min-height:38px;max-height:44px}
+.tab{min-height:38px;padding:8px 11px}
+#addTab{margin-left:auto;min-width:42px;min-height:42px}
+#accountButton,#settingsButton{min-width:42px;min-height:42px;padding:8px}
+#languageBar{position:sticky;top:58px;z-index:90;padding:8px 12px;flex-wrap:wrap}
+main{padding:12px!important}
+h1{font-size:clamp(23px,6vw,30px);line-height:1.2}
+h2{font-size:18px}
+.panel{padding:15px;margin-bottom:13px;border-radius:12px}
+.cards,.tool-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px}
+.card{padding:16px;min-height:0}
+button,.download-pill{min-height:44px;padding:11px 14px;touch-action:manipulation}
+input,select,textarea{font-size:16px!important;max-width:100%}
+textarea{min-height:210px;height:38vh;resize:vertical}
+#filename{width:100%;min-width:0}
+.editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editor-actions #filename{grid-column:1/-1}
+.button-row{gap:8px}
+.button-row>button{flex:1 1 130px}
+.project{flex-wrap:wrap}
+.project button{flex:1 1 100px}
+.home-heading-row,.home-shortcuts,.toolbox-heading{align-items:flex-start;flex-direction:column}
+.home-clock{align-self:flex-end}
+.toolbox-orb{display:none}
+.browser-open-row{flex-direction:column;align-items:stretch}
+.browser-open-row input{min-width:0;width:100%}
+.auth-input,.settings-control,.tool-field{width:100%;max-width:none;min-height:44px}
+.desktop-only{display:none!important}
+#output,#runnerOutput,.tool-output{overflow-wrap:anywhere}
+@media(min-width:700px){main{max-width:900px;margin:0 auto}.cards,.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
