@@ -96,6 +96,9 @@ jobs:
       - name: Prepare stable APK filename
         if: env.ANDROID_SIGNING_CONFIGURED == 'true'
         run: cp android/app/build/outputs/apk/release/app-release.apk DevWeb-Android.apk
+      - name: Prepare preview APK filename
+        if: env.ANDROID_SIGNING_CONFIGURED != 'true'
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk DevWeb-Android.apk
       - name: Publish signed APK to Android update channel
         if: github.ref == 'refs/heads/main' && env.ANDROID_SIGNING_CONFIGURED == 'true'
         uses: softprops/action-gh-release@v2
@@ -103,6 +106,19 @@ jobs:
           tag_name: android-latest
           target_commitish: main
           name: DevWeb Android v${{ steps.app_version.outputs.version }}
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: DevWeb-Android.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish preview APK for direct download
+        if: github.ref == 'refs/heads/main' && env.ANDROID_SIGNING_CONFIGURED != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          target_commitish: main
+          name: DevWeb Android preview v${{ steps.app_version.outputs.version }}
           prerelease: true
           make_latest: false
           overwrite_files: true
