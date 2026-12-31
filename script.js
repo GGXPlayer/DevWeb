@@ -80,7 +80,7 @@ function updateSetting(key,value){
   if(key==="tooltips")document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!value));if(key==="clockMode"&&window.applyClockMode)window.applyClockMode();
 }
 function resetSettings(){
-  appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();
+  appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();if(window.applySafeZone)applySafeZone();
   document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));
 }
 
