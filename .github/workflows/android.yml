@@ -12,6 +12,7 @@ on:
       - 'capacitor.config.json'
       - 'scripts/prepare-android.js'
       - 'scripts/configure-android-oauth.js'
+      - 'docs/app/auth-client.js'
       - 'scripts/configure-android-icon.js'
       - 'build/devweb-android-icon.svg'
       - 'package.json'
