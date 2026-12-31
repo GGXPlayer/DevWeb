@@ -821,3 +821,60 @@ async function createMessageGroup(){const names=prompt("Enter the exact username
 async function initializeDevWebMessages(){if(!messageEl("messages"))return;const searchInput=messageEl("messageSearch");if(searchInput)searchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMessageUsers();}});try{window.__devWebMessageMe=await window.devWebMessagesUser();if(window.__devWebMessageMe){await loadDevWebMessages();if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=setInterval(refreshDevWebMessageHistory,5000);}}catch(e){messageNotice(e.message,true);}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeDevWebMessages,{once:true});else initializeDevWebMessages();
 window.addEventListener("devweb-auth-state",event=>{window.__devWebMessageMe=event.detail&&event.detail.userId||null;if(!window.__devWebMessageMe){activeMessageConversation=null;if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=null;const input=messageEl("messageComposer"),send=messageEl("messageSendButton");if(input)input.disabled=true;if(send)send.disabled=true;messageNotice("Sign in to use Messages. Your conversations are private to their members.");return;}initializeDevWebMessages();});
+
+
+// Universal responsive device detection and user-adjustable safe zones.
+function getSafeZoneDeviceInfo(){
+  const width=window.innerWidth||document.documentElement.clientWidth||0;
+  const height=window.innerHeight||document.documentElement.clientHeight||0;
+  const touch=("ontouchstart" in window)||navigator.maxTouchPoints>0;
+  const kind=width<=650?"Phone":width<=1024&&touch?"Tablet":width<=1024?"Compact screen":"Desktop";
+  const dpr=window.devicePixelRatio||1;
+  return {kind,width,height,dpr};
+}
+function renderSafeZoneDeviceInfo(){
+  const info=getSafeZoneDeviceInfo();
+  const text=info.kind+" · "+info.width+" × "+info.height+" CSS px";
+  ["safeZoneDeviceInfo","safeZoneSettingsDevice"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=text;});
+}
+function applySafeZone(){
+  const z=appSettings.safeZone||{top:0,bottom:0,sides:0};
+  const root=document.documentElement;
+  root.style.setProperty("--dev-safe-top",Math.max(0,Math.min(48,Number(z.top)||0))+"px");
+  root.style.setProperty("--dev-safe-bottom",Math.max(0,Math.min(64,Number(z.bottom)||0))+"px");
+  root.style.setProperty("--dev-safe-sides",Math.max(0,Math.min(32,Number(z.sides)||0))+"px");
+  renderSafeZoneDeviceInfo();
+}
+function updateSafeZonePreview(){
+  const keys=["top","bottom","sides"];
+  keys.forEach(key=>{
+    const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));
+    const output=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1)+"Value");
+    if(input&&output)output.textContent=input.value+" px";
+  });
+}
+function openSafeZoneSetup(){
+  const modal=document.getElementById("safeZoneModal");if(!modal)return;
+  const z=appSettings.safeZone||{top:0,bottom:0,sides:0};
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.value=String(z[key]||0);});
+  updateSafeZonePreview();renderSafeZoneDeviceInfo();modal.hidden=false;
+}
+function saveSafeZoneSetup(){
+  const read=key=>Number(document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1))?.value||0);
+  appSettings.safeZone={top:read("top"),bottom:read("bottom"),sides:read("sides")};
+  appSettings.safeZoneComplete=true;saveSettings();applySafeZone();
+  const modal=document.getElementById("safeZoneModal");if(modal)modal.hidden=true;
+}
+function useRecommendedSafeZone(){
+  appSettings.safeZone={top:0,bottom:0,sides:0};
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.value="0";});
+  saveSafeZoneSetup();
+}
+function initializeUniversalLayout(){
+  applySafeZone();
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.addEventListener("input",updateSafeZonePreview);});
+  window.addEventListener("resize",renderSafeZoneDeviceInfo,{passive:true});
+  if(!appSettings.safeZoneComplete)openSafeZoneSetup();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeUniversalLayout,{once:true});
+else initializeUniversalLayout();
