@@ -11,10 +11,10 @@ async function main() {
 
   // Capacitor's generated manifest can use a package-qualified or relative
   // activity name, so locate the launcher activity by its MAIN/LAUNCHER filter.
-  const activities = [...manifest.matchAll(/<activity\\b[^>]*>[\\s\\S]*?<\\/activity>/g)];
+  const activities = [...manifest.matchAll(/<activity\b[^>]*>[\s\S]*?<\/activity>/g)];
   const activity = activities.find(match =>
-    /android\\.intent\\.action\\.MAIN/.test(match[0]) &&
-    /android\\.intent\\.category\\.LAUNCHER/.test(match[0])
+    /android\.intent\.action\.MAIN/.test(match[0]) &&
+    /android\.intent\.category\.LAUNCHER/.test(match[0])
   ) || activities.find(match => /android:name="[^"]*MainActivity"/.test(match[0]));
 
   if (!activity) {
