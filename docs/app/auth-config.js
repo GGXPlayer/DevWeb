@@ -1,1 +1,1 @@
-window.DEVWEB_AUTH_CONFIG=Object.freeze({supabaseUrl:"https://iacgujcytzjqedlvvcxw.supabase.co",supabaseAnonKey:"sb_publishable_UxpQpQNbWeZmtCu1ZhG7Gg_uVOcybhL",webRedirectUrl:"https://ggxplayer.github.io/DevWeb/app/",desktopRedirectUrl:"devweb://auth/callback"});
+window.DEVWEB_AUTH_CONFIG=Object.freeze({supabaseUrl:"https://iacgujcytzjqedlvvcxw.supabase.co",supabaseAnonKey:"sb_publishable_UxpQpQNbWeZmtCu1ZhG7Gg_uVOcybhL",webRedirectUrl:"https://ggxplayer.github.io/DevWeb/app/",desktopRedirectUrl:"devweb://auth/callback",androidRedirectUrl:"devweb://auth/callback"});
