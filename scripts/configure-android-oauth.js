@@ -8,11 +8,21 @@ async function main() {
     console.log("DevWeb OAuth deep link is already configured.");
     return;
   }
-  const activityStart = manifest.search(/<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>/);
-  if (activityStart < 0) throw new Error("Could not find the Capacitor MainActivity in AndroidManifest.xml.");
-  const activityOpenEnd = manifest.indexOf(">", activityStart) + 1;
-  const activityClose = manifest.indexOf("</activity>", activityOpenEnd);
-  if (activityClose < 0) throw new Error("Could not find the end of the MainActivity declaration.");
+
+  // Capacitor's generated manifest can use a package-qualified or relative
+  // activity name, so locate the launcher activity by its MAIN/LAUNCHER filter.
+  const activities = [...manifest.matchAll(/<activity\\b[^>]*>[\\s\\S]*?<\\/activity>/g)];
+  const activity = activities.find(match =>
+    /android\\.intent\\.action\\.MAIN/.test(match[0]) &&
+    /android\\.intent\\.category\\.LAUNCHER/.test(match[0])
+  ) || activities.find(match => /android:name="[^"]*MainActivity"/.test(match[0]));
+
+  if (!activity) {
+    throw new Error("Could not find the launcher activity in AndroidManifest.xml.");
+  }
+
+  const activityBlock = activity[0];
+  const closingTag = activityBlock.lastIndexOf("</activity>");
   const intent = `
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -21,9 +31,11 @@ async function main() {
                 <data android:scheme="devweb" android:host="auth" android:path="/callback" />
             </intent-filter>
 `;
-  manifest = manifest.slice(0, activityClose) + intent + manifest.slice(activityClose);
+  const updatedBlock = activityBlock.slice(0, closingTag) + intent + activityBlock.slice(closingTag);
+  manifest = manifest.slice(0, activity.index) + updatedBlock + manifest.slice(activity.index + activityBlock.length);
+
   await fs.writeFile(manifestPath, manifest);
-  console.log("Configured devweb://auth/callback for Android OAuth.");
+  console.log("Configured devweb://auth/callback on the Android launcher activity.");
 }
 
 main().catch(error => {
