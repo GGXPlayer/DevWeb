@@ -347,3 +347,22 @@ main{padding-left:calc(25px + env(safe-area-inset-left,0px) + var(--dev-safe-sid
 .android-download-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;padding:11px 16px;border-radius:10px;background:var(--accent,#5865f2);color:#fff;text-decoration:none;font-weight:700;}
 .android-download-button:hover{filter:brightness(1.08);}
 .android-download-note{font-size:.88rem;margin-top:8px;}
+
+
+/* Easier plugin access and natural touch scrolling on phones. */
+.installed-plugins-nav{flex:none;white-space:nowrap;min-height:38px}
+.installed-plugins-nav[hidden]{display:none!important}
+.installed-plugins-home{margin:0 0 14px;border-color:rgba(129,140,248,.35)}
+.installed-plugins-home h2{margin:4px 0 10px}
+#installedPluginList{margin-bottom:16px}
+@media(max-width:640px){
+ header{align-items:center}
+ .installed-plugins-nav{order:2;font-size:12px;padding:7px 9px}
+ #tabs{order:3}
+ .messages-layout{display:flex;flex-direction:column;gap:12px}
+ .messages-chat{order:0;height:auto;max-height:none;min-height:0;width:100%;overflow:visible}
+ .messages-history{flex:0 1 auto;min-height:180px;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y}
+ .messages-compose{position:static;flex:none;padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+ .messages-sidebar{order:1;max-height:none;overflow:visible}
+ .messages-sidebar .messages-list{max-height:none}
+}
