@@ -818,10 +818,59 @@ async function sendDevWebMessage(event){event.preventDefault();const input=messa
 async function blockDevWebUser(id,username){if(!confirm("Block @"+username+"? They will no longer be able to contact you through DevWeb."))return;try{await window.devWebMessagesCall("devweb_block_user",{target_user:id});messageNotice("@"+username+" has been blocked.");activeMessageConversation=null;await loadDevWebMessages();}catch(e){messageNotice(e.message,true);}}
 async function blockCurrentMessageUser(){if(activeMessageUser)await blockDevWebUser(activeMessageUser,messageEl("messageChatTitle").textContent.replace(/^@/,""));}
 async function createMessageGroup(){const names=prompt("Enter the exact usernames of at least two friends, separated by commas.");if(!names)return;const selected=(window.__devWebMessageFriends||[]).filter(p=>names.split(",").some(n=>n.trim().replace(/^@/,"").toLowerCase()===p.username.toLowerCase()));if(selected.length<2){messageNotice("Choose at least two existing friends by exact username.",true);return;}const title=prompt("Group name?");if(!title)return;try{const id=await window.devWebMessagesCall("devweb_create_group_conversation",{group_title:title,member_ids:selected.map(p=>p.user_id)});await loadDevWebMessages();openDevWebConversation({conversation_id:id,kind:"group",members:selected},title);}catch(e){messageNotice(e.message,true);}}
-async function initializeDevWebMessages(){if(!messageEl("messages"))return;const searchInput=messageEl("messageSearch");if(searchInput)searchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMessageUsers();}});try{window.__devWebMessageMe=await window.devWebMessagesUser();if(window.__devWebMessageMe){await loadDevWebMessages();if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=setInterval(refreshDevWebMessageHistory,5000);}}catch(e){messageNotice(e.message,true);}}
+async function initializeDevWebMessages(){if(!messageEl("messages"))return;const searchInput=messageEl("messageSearch");if(searchInput)searchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMessageUsers();}});try{window.__devWebMessageMe=await window.devWebMessagesUser();if(window.__devWebMessageMe){await loadDevWebMessages();startDevWebNotificationPolling();if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=setInterval(refreshDevWebMessageHistory,5000);}}catch(e){messageNotice(e.message,true);}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeDevWebMessages,{once:true});else initializeDevWebMessages();
-window.addEventListener("devweb-auth-state",event=>{window.__devWebMessageMe=event.detail&&event.detail.userId||null;if(!window.__devWebMessageMe){activeMessageConversation=null;if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=null;const input=messageEl("messageComposer"),send=messageEl("messageSendButton");if(input)input.disabled=true;if(send)send.disabled=true;messageNotice("Sign in to use Messages. Your conversations are private to their members.");return;}initializeDevWebMessages();});
+window.addEventListener("devweb-auth-state",event=>{window.__devWebMessageMe=event.detail&&event.detail.userId||null;if(!window.__devWebMessageMe){activeMessageConversation=null;if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=null;if(devWebNotificationTimer)clearInterval(devWebNotificationTimer);devWebNotificationTimer=null;const input=messageEl("messageComposer"),send=messageEl("messageSendButton");if(input)input.disabled=true;if(send)send.disabled=true;messageNotice("Sign in to use Messages. Your conversations are private to their members.");return;}initializeDevWebMessages();});
 
+
+
+/* Browser notifications for new messages and incoming friend requests.
+   Notifications work while DevWeb is open; background push needs a push service. */
+let devWebNotificationTimer=null, devWebNotificationPrimed=false;
+const devWebSeenMessages=new Set(), devWebSeenRequests=new Set();
+function devWebNotificationsEnabled(){return localStorage.getItem("devWebNotifications")==="on";}
+function ensureDevWebNotificationControl(){
+ const notice=messageEl("messagesNotice");if(!notice||messageEl("devWebNotificationsControl"))return;
+ const wrap=document.createElement("div");wrap.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;";
+ const button=document.createElement("button");button.id="devWebNotificationsControl";button.type="button";button.className="secondary";
+ const status=document.createElement("small");status.id="devWebNotificationsStatus";
+ const update=()=>{button.textContent=devWebNotificationsEnabled()?"Turn notifications off":"Enable notifications";status.textContent=devWebNotificationsEnabled()?"Notifications enabled":("Notification permission: "+(("Notification" in window)?Notification.permission:"not supported"));};
+ button.addEventListener("click",async()=>{
+  if(devWebNotificationsEnabled()){localStorage.setItem("devWebNotifications","off");update();return;}
+  if(!("Notification" in window)){status.textContent="This browser does not support notifications.";return;}
+  try{const permission=await Notification.requestPermission();if(permission==="granted"){localStorage.setItem("devWebNotifications","on");status.textContent="Notifications enabled for messages and friend requests.";}else{status.textContent="Notifications were not allowed. Enable them in browser settings.";}update();}catch(e){status.textContent="Could not enable notifications: "+e.message;}
+ });
+ wrap.append(button,status);notice.insertAdjacentElement("afterend",wrap);update();
+}
+function showDevWebNotification(title,body,tag){
+ if(!devWebNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
+ if(!document.hidden&&document.hasFocus())return;
+ try{const n=new Notification(title,{body,tag});n.onclick=()=>{window.focus();n.close();};}catch(e){}
+}
+async function pollDevWebNotifications(){
+ if(!window.devWebMessagesReady||!window.devWebMessagesReady()||!window.__devWebMessageMe)return;
+ try{
+  const [requests,conversations]=await Promise.all([window.devWebMessagesCall("devweb_list_friend_requests"),window.devWebMessagesCall("devweb_list_conversations")]);
+  for(const req of requests.filter(x=>x.direction==="received")){
+   if(devWebNotificationPrimed&&!devWebSeenRequests.has(req.request_id))showDevWebNotification("New friend request","@"+req.username+" wants to be your friend.","friend-"+req.request_id);
+   devWebSeenRequests.add(req.request_id);
+  }
+  for(const conv of conversations){
+   const rows=await window.devWebMessagesSelect(conv.conversation_id),latest=rows[rows.length-1];if(!latest)continue;
+   if(devWebNotificationPrimed&&!devWebSeenMessages.has(latest.id)&&latest.sender_id!==window.__devWebMessageMe){
+    const sender=(conv.members||[]).find(m=>m.user_id===latest.sender_id);
+    showDevWebNotification(conv.kind==="group"?(conv.title||"New group message"):(sender?"@"+sender.username:"New message"),latest.body,"message-"+latest.id);
+   }
+   devWebSeenMessages.add(latest.id);
+  }
+  devWebNotificationPrimed=true;
+ }catch(e){}
+}
+function startDevWebNotificationPolling(){
+ ensureDevWebNotificationControl();if(devWebNotificationTimer)clearInterval(devWebNotificationTimer);
+ devWebNotificationPrimed=false;devWebSeenMessages.clear();devWebSeenRequests.clear();
+ pollDevWebNotifications();devWebNotificationTimer=setInterval(pollDevWebNotifications,8000);
+}
 
 // Universal responsive device detection and user-adjustable safe zones.
 function getSafeZoneDeviceInfo(){
