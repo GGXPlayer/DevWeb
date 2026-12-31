@@ -57,7 +57,7 @@ if(window.matchMedia){const systemTheme=window.matchMedia("(prefers-color-scheme
 function applyEditorSettings(){["code","debugCode"].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.fontSize=appSettings.fontSize+"px";el.style.tabSize=appSettings.tabSize;el.style.whiteSpace=appSettings.wordWrap?"pre-wrap":"pre";el.style.overflowX=appSettings.wordWrap?"hidden":"auto";});}
 function syncSettingsControls(){const map={themeSelect:"theme",tooltipsSetting:"tooltips",fontSizeSetting:"fontSize",tabSizeSetting:"tabSize",wordWrapSetting:"wordWrap",autocompleteSetting:"autocomplete",clockModeSetting:"clockMode"};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!appSettings[key];else el.value=String(appSettings[key]);});}
 function updateSetting(key,value){if(!(key in defaultSettings))return;if(key==="theme"&&value==="neon")value="dark";appSettings[key]=value;saveSettings();applyTheme();applyEditorSettings();if(key==="clockMode"&&window.applyClockMode)window.applyClockMode();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.toggle("tooltips-disabled",!appSettings.tooltips));}
-function resetSettings(){appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));}
+function resetSettings(){appSettings={...defaultSettings};saveSettings();applyTheme();applyEditorSettings();syncSettingsControls();if(window.applySafeZone)applySafeZone();document.querySelectorAll("[data-tooltip]").forEach(el=>el.classList.remove("tooltips-disabled"));}
 
 // Navigation and tab management
 const CREATOR_RESOURCES = [["minecraft-java","Minecraft Java","Game","https://www.minecraft.net/download","https://minecraft.wiki/w/Tutorials/Creating_a_resource_pack","Create a pack folder. Add pack.mcmeta with the format matching your game version. Add assets/minecraft/textures and correctly named PNG textures. Test in Options → Resource Packs. Check the game log and folder names if it does not appear."],["minecraft-bedrock","Minecraft Bedrock","Game","https://www.minecraft.net/download","https://learn.microsoft.com/minecraft/creator/","Create a folder under development_resource_packs for an RP or development_behavior_packs for a BP. Add manifest.json with unique header and module UUIDs. Use resources as the RP module type or data for a BP. Add files in the documented structure. Enable it in a test world and inspect Content Log errors."],["roblox","Roblox Studio","Game","https://create.roblox.com/","https://create.roblox.com/docs","Create a Baseplate project. Use Explorer and Properties to organize objects. Add a Script under ServerScriptService. Start with a small print message and test with Play. Read Output errors before publishing a private test."],["unity","Unity","Engine","https://unity.com/download","https://learn.unity.com/","Install Unity Hub and a supported editor. Create a 2D or 3D project. Add a GameObject to a Scene. Create a C# script and attach it to the object. Press Play and inspect the Console."],["unreal","Unreal Engine","Engine","https://www.unrealengine.com/download","https://dev.epicgames.com/documentation/en-us/unreal-engine","Install Epic Games Launcher and Unreal Engine. Start with a Games template. Add an Actor to a level. Open its Blueprint and connect an event to an action. Play in editor and inspect errors."],["godot","Godot","Engine","https://godotengine.org/download","https://docs.godotengine.org/en/stable/getting_started/step_by_step/","Create a project. Make a 2D scene with a Node2D root. Add a Sprite2D child. Attach a GDScript and write a small movement script. Run the scene and check the debugger."],["gdevelop","GDevelop","Engine","https://gdevelop.io/download","https://wiki.gdevelop.io/gdevelop5/","Create a project from a template. Add a scene and sprite. Open the Events editor. Add a condition and action, such as a key press that moves the player. Preview and adjust the logic."],["construct","Construct","Engine","https://www.construct.net/en/make-games/download","https://www.construct.net/en/tutorials","Create a project. Add a Sprite and animation. Add keyboard or platform behaviour. Use an Event Sheet for input and collisions. Preview and use the debugger."],["vscode","Visual Studio Code","Creator tool","https://code.visualstudio.com/download","https://code.visualstudio.com/docs","Open a project folder. Create a file with the right extension. Install only trusted extensions you need. Use the terminal and Problems panel. Save and use source control to track changes."],["chatgpt","ChatGPT","Creator tool","https://chatgpt.com/","https://help.openai.com/","Describe the project and desired result. Share a small code sample and exact error. Ask for an explanation before applying a change. Test suggestions in your project. Never paste passwords or private keys."],["claude","Claude","Creator tool","https://claude.ai/","https://docs.anthropic.com/","Explain your goal and language or engine. Provide a small example and expected behaviour. Ask for a step-by-step explanation. Verify against current docs and test it. Keep private credentials out of prompts."],["blender","Blender","Creator tool","https://www.blender.org/download/","https://docs.blender.org/manual/en/latest/","Start with a General project. Learn viewport navigation and selection. Add and edit a simple mesh. Apply materials and lighting. Export a format supported by your game engine."]];
@@ -821,3 +821,60 @@ async function createMessageGroup(){const names=prompt("Enter the exact username
 async function initializeDevWebMessages(){if(!messageEl("messages"))return;const searchInput=messageEl("messageSearch");if(searchInput)searchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMessageUsers();}});try{window.__devWebMessageMe=await window.devWebMessagesUser();if(window.__devWebMessageMe){await loadDevWebMessages();if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=setInterval(refreshDevWebMessageHistory,5000);}}catch(e){messageNotice(e.message,true);}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeDevWebMessages,{once:true});else initializeDevWebMessages();
 window.addEventListener("devweb-auth-state",event=>{window.__devWebMessageMe=event.detail&&event.detail.userId||null;if(!window.__devWebMessageMe){activeMessageConversation=null;if(messageRefreshTimer)clearInterval(messageRefreshTimer);messageRefreshTimer=null;const input=messageEl("messageComposer"),send=messageEl("messageSendButton");if(input)input.disabled=true;if(send)send.disabled=true;messageNotice("Sign in to use Messages. Your conversations are private to their members.");return;}initializeDevWebMessages();});
+
+
+// Universal responsive device detection and user-adjustable safe zones.
+function getSafeZoneDeviceInfo(){
+  const width=window.innerWidth||document.documentElement.clientWidth||0;
+  const height=window.innerHeight||document.documentElement.clientHeight||0;
+  const touch=("ontouchstart" in window)||navigator.maxTouchPoints>0;
+  const kind=width<=650?"Phone":width<=1024&&touch?"Tablet":width<=1024?"Compact screen":"Desktop";
+  const dpr=window.devicePixelRatio||1;
+  return {kind,width,height,dpr};
+}
+function renderSafeZoneDeviceInfo(){
+  const info=getSafeZoneDeviceInfo();
+  const text=info.kind+" · "+info.width+" × "+info.height+" CSS px";
+  ["safeZoneDeviceInfo","safeZoneSettingsDevice"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=text;});
+}
+function applySafeZone(){
+  const z=appSettings.safeZone||{top:0,bottom:0,sides:0};
+  const root=document.documentElement;
+  root.style.setProperty("--dev-safe-top",Math.max(0,Math.min(48,Number(z.top)||0))+"px");
+  root.style.setProperty("--dev-safe-bottom",Math.max(0,Math.min(64,Number(z.bottom)||0))+"px");
+  root.style.setProperty("--dev-safe-sides",Math.max(0,Math.min(32,Number(z.sides)||0))+"px");
+  renderSafeZoneDeviceInfo();
+}
+function updateSafeZonePreview(){
+  const keys=["top","bottom","sides"];
+  keys.forEach(key=>{
+    const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));
+    const output=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1)+"Value");
+    if(input&&output)output.textContent=input.value+" px";
+  });
+}
+function openSafeZoneSetup(){
+  const modal=document.getElementById("safeZoneModal");if(!modal)return;
+  const z=appSettings.safeZone||{top:0,bottom:0,sides:0};
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.value=String(z[key]||0);});
+  updateSafeZonePreview();renderSafeZoneDeviceInfo();modal.hidden=false;
+}
+function saveSafeZoneSetup(){
+  const read=key=>Number(document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1))?.value||0);
+  appSettings.safeZone={top:read("top"),bottom:read("bottom"),sides:read("sides")};
+  appSettings.safeZoneComplete=true;saveSettings();applySafeZone();
+  const modal=document.getElementById("safeZoneModal");if(modal)modal.hidden=true;
+}
+function useRecommendedSafeZone(){
+  appSettings.safeZone={top:0,bottom:0,sides:0};
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.value="0";});
+  saveSafeZoneSetup();
+}
+function initializeUniversalLayout(){
+  applySafeZone();
+  ["top","bottom","sides"].forEach(key=>{const input=document.getElementById("safeZone"+key[0].toUpperCase()+key.slice(1));if(input)input.addEventListener("input",updateSafeZonePreview);});
+  window.addEventListener("resize",renderSafeZoneDeviceInfo,{passive:true});
+  if(!appSettings.safeZoneComplete)openSafeZoneSetup();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeUniversalLayout,{once:true});
+else initializeUniversalLayout();

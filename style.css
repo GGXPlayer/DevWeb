@@ -307,3 +307,36 @@ body:not(.web-build) header button, body:not(.web-build) header a, body:not(.web
   .messages-compose input{width:0;min-width:0;flex:1 1 auto;min-height:44px;font-size:16px;}
   .messages-compose button{flex:0 0 auto;min-height:44px;}
 }
+
+
+/* Universal screen sizing, OS safe areas and adjustable Safe Zone. */
+:root{--dev-safe-top:0px;--dev-safe-bottom:0px;--dev-safe-sides:0px}
+html{min-height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--dev-safe-top));scroll-padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--dev-safe-bottom))}
+body{min-width:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+header{padding-top:calc(env(safe-area-inset-top,0px) + var(--dev-safe-top));padding-left:calc(20px + env(safe-area-inset-left,0px) + var(--dev-safe-sides));padding-right:calc(20px + env(safe-area-inset-right,0px) + var(--dev-safe-sides));min-height:calc(58px + env(safe-area-inset-top,0px) + var(--dev-safe-top));height:auto}
+main{padding-left:calc(25px + env(safe-area-inset-left,0px) + var(--dev-safe-sides));padding-right:calc(25px + env(safe-area-inset-right,0px) + var(--dev-safe-sides));padding-bottom:calc(25px + env(safe-area-inset-bottom,0px) + var(--dev-safe-bottom))}
+.safe-zone-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:#050711d9;backdrop-filter:blur(8px);overflow:auto}
+.safe-zone-overlay[hidden]{display:none}
+.safe-zone-dialog{width:min(100%,520px);max-height:100%;overflow:auto;padding:24px;border:1px solid #485274;border-radius:18px;background:#20232a;color:#f4f5fa;box-shadow:0 22px 70px #0009}
+.safe-zone-dialog h2{font-size:clamp(22px,5vw,30px);margin:5px 0 10px}
+.safe-zone-device{padding:10px 12px;border:1px solid #485274;border-radius:9px;background:#171b25;font-size:13px;color:#cbd4f5}
+.safe-zone-preview{display:grid;grid-template-rows:auto 1fr auto;gap:7px;min-height:150px;margin:16px 0;padding:12px;border:1px dashed #7b89c7;border-radius:12px;background:#151923;text-align:center}
+.safe-zone-preview-top,.safe-zone-preview-bottom{padding:8px;border-radius:7px;background:#343d5c;color:#e9edff;font-size:12px}
+.safe-zone-preview-content{display:grid;place-items:center;min-height:55px;border:1px solid #384256;border-radius:7px;color:#aeb8ff}
+.safe-zone-controls{display:grid;gap:8px;margin:14px 0}
+.safe-zone-controls label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14px}
+.safe-zone-controls output{color:#aeb8ff;font-variant-numeric:tabular-nums}
+.safe-zone-controls input{width:100%;accent-color:#7785ff}
+.safe-zone-actions{margin-top:18px}
+:root[data-theme="light"] .safe-zone-dialog{background:#fff;color:#202638;border-color:#cbd4e2}
+:root[data-theme="light"] .safe-zone-device{background:#f3f5fa;color:#3c4860;border-color:#d5dce8}
+:root[data-theme="light"] .safe-zone-preview{background:#f5f7fc;border-color:#9aa8d2}
+:root[data-theme="light"] .safe-zone-preview-top,:root[data-theme="light"] .safe-zone-preview-bottom{background:#e5eaff;color:#28365d}
+@media(max-width:650px){
+ body{min-width:0}
+ header{padding-left:calc(10px + env(safe-area-inset-left,0px) + var(--dev-safe-sides));padding-right:calc(10px + env(safe-area-inset-right,0px) + var(--dev-safe-sides))}
+ main{padding-left:calc(12px + env(safe-area-inset-left,0px) + var(--dev-safe-sides));padding-right:calc(12px + env(safe-area-inset-right,0px) + var(--dev-safe-sides));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--dev-safe-bottom))}
+ .safe-zone-dialog{padding:18px;border-radius:14px}
+}
+@media(min-width:651px) and (max-width:1024px){main{padding-left:calc(18px + var(--dev-safe-sides));padding-right:calc(18px + var(--dev-safe-sides))}}
+@media(orientation:landscape) and (max-height:500px){.safe-zone-dialog{max-height:calc(100% - 8px);padding:14px}.safe-zone-preview{min-height:90px;margin:8px 0}}
