@@ -8,7 +8,7 @@ async function main() {
     console.log("DevWeb OAuth deep link is already configured.");
     return;
   }
-  const activityStart = manifest.search(/<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>/);
+  const activityStart = manifest.search(/<activity\\b(?=[^>]*android:name=[\"'][^\"']*MainActivity[\"'])[^>]*>/);
   if (activityStart < 0) throw new Error("Could not find the Capacitor MainActivity in AndroidManifest.xml.");
   const activityOpenEnd = manifest.indexOf(">", activityStart) + 1;
   const activityClose = manifest.indexOf("</activity>", activityOpenEnd);
