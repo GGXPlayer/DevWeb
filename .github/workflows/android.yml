@@ -49,11 +49,13 @@ jobs:
       - name: Install locked desktop dependencies
         run: npm ci
       - name: Install temporary Android build tools
-        run: npm install --no-save --no-package-lock @capacitor/core@7.4.3 @capacitor/cli@7.4.3 @capacitor/android@7.4.3 @capacitor/app@7.1.0 @capacitor/browser@7.0.2
+        run: npm install --no-save --no-package-lock @capacitor/core@7.4.3 @capacitor/cli@7.4.3 @capacitor/android@7.4.3 @capacitor/app@7.1.0 @capacitor/browser@7.0.2 sharp
       - name: Prepare Android app
         run: npm run android:prepare
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure DevWeb launcher icon
+        run: node scripts/configure-android-icon.js
       - name: Configure Android OAuth deep link
         run: node scripts/configure-android-oauth.js
       - name: Sync Android project
