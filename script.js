@@ -1123,8 +1123,32 @@ function ensureDevWebNotificationControl(){
  wrap.append(button,status);notice.insertAdjacentElement("afterend",wrap);update();
 }
 function showDevWebNotification(title,body,tag){
- if(!devWebNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
- if(!document.hidden&&document.hasFocus())return;
+ if(!devWebNotificationsEnabled())return;
+ const focused=!document.hidden&&document.hasFocus();
+ if(focused){
+  let host=document.getElementById("devWebToastHost");
+  if(!host){
+   host=document.createElement("div");host.id="devWebToastHost";
+   host.style.cssText="position:fixed;z-index:100000;right:18px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 28px));pointer-events:none;";
+   document.body.appendChild(host);
+  }
+  const toast=document.createElement("div");
+  toast.style.cssText="pointer-events:auto;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border-color,#454b5a);border-radius:14px;background:var(--panel-glass,#20232a);color:var(--text,#fff);box-shadow:0 12px 36px #0008;animation:devWebToastIn .2s ease-out;";
+  toast.setAttribute("role","status");
+  const copy=document.createElement("div");copy.style.cssText="min-width:0;flex:1;";
+  const heading=document.createElement("strong");heading.textContent=title;heading.style.display="block";
+  const detail=document.createElement("div");detail.textContent=body;detail.style.cssText="font-size:.92em;opacity:.85;overflow-wrap:anywhere;margin-top:3px;";
+  copy.append(heading,detail);
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Dismiss notification");close.style.cssText="padding:0 4px;background:transparent;border:0;font-size:22px;line-height:1;";
+  close.addEventListener("click",()=>toast.remove());
+  toast.append(copy,close);
+  toast.addEventListener("click",event=>{if(event.target===close)return;window.focus();if(typeof openTool==="function")openTool("plugins");toast.remove();});
+  host.appendChild(toast);
+  while(host.children.length>4)host.firstElementChild.remove();
+  window.setTimeout(()=>toast.remove(),7000);
+  return;
+ }
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
  try{const n=new Notification(title,{body,tag});n.onclick=()=>{window.focus();n.close();};}catch(e){}
 }
 async function pollDevWebNotifications(){
