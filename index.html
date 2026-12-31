@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dev Web</title>
 <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23101326%27/%3E%3Cpath d=%27M23 10h18M27 10v16L13 49c-3 5 1 10 7 10h24c6 0 10-5 7-10L37 26V10%27 fill=%27none%27 stroke=%27%2367e8f9%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M18 46h28%27 stroke=%27%23a855f7%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
@@ -143,6 +143,7 @@
     <label for="themeSelect">Theme</label><select id="themeSelect" class="settings-control" onchange="updateSetting('theme',this.value)"><option value="system">Automatic (system)</option><option value="dark">Dark</option><option value="light">Light</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="light-green">Light green</option><option value="blue">Blue</option><option value="light-blue">Light blue</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="r">Red (r)</option><option value="o">Orange (o)</option><option value="y">Yellow (y)</option><option value="g">Green (g)</option><option value="ng">Neon green (ng)</option><option value="nb">Neon blue (nb)</option><option value="b">Blue (b)</option><option value="db">Dark blue (db)</option><option value="p">Purple (p)</option><option value="m">Magenta (m)</option><option value="mp">Pink (mp)</option><option value="cp">Cherry pink (cp)</option><optgroup label="Gradient themes"><option value="flames">Flames (r-o-y)</option><option value="ocean">Ocean (nb-b-db)</option><option value="grass">Grass (ng-g)</option><option value="cherry-bloom">Cherry Bloom (p-m-mp-cp)</option></optgroup><option value="neon">Midnight Neon (purple &amp; blue)</option></select><label for="clockModeSetting">Clock style</label><select id="clockModeSetting" class="settings-control" onchange="updateSetting('clockMode',this.value)"><option value="digital">Digital (default)</option><option value="analog">Analog</option></select>
     <label class="setting-check"><input id="tooltipsSetting" type="checkbox" onchange="updateSetting('tooltips',this.checked)"> Show helpful button tooltips</label>
   </div>
+  <div class="panel settings-panel"><h2>Device &amp; Safe Zone</h2><p class="muted">DevWeb detects the available screen size and adjusts its layout. You can fine-tune the top, bottom and side spacing here.</p><p id="safeZoneSettingsDevice" class="safe-zone-device">Screen information will appear here.</p><button type="button" class="secondary" onclick="openSafeZoneSetup()">Adjust Safe Zone</button></div>
   <div class="panel settings-panel"><h2>Editor</h2>
     <label for="fontSizeSetting">Editor font size</label><select id="fontSizeSetting" class="settings-control" onchange="updateSetting('fontSize',Number(this.value))"><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option></select>
     <label for="tabSizeSetting">Indent size</label><select id="tabSizeSetting" class="settings-control" onchange="updateSetting('tabSize',Number(this.value))"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="8">8 spaces</option></select>
@@ -170,6 +171,33 @@
   </div>
   <p class="muted">Build information is updated with the app's release version.</p>
 </section>
+
+<div id="safeZoneModal" class="safe-zone-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="safeZoneTitle">
+  <section class="safe-zone-dialog">
+    <p class="eyebrow">DEVICE DISPLAY SETUP</p>
+    <h2 id="safeZoneTitle">Set up your Safe Zone</h2>
+    <p class="muted">DevWeb adapts to your screen automatically. Fine-tune the spacing so controls stay clear of notches, system bars and screen edges.</p>
+    <p id="safeZoneDeviceInfo" class="safe-zone-device">Detecting screen…</p>
+    <div class="safe-zone-preview" aria-label="Layout preview">
+      <div class="safe-zone-preview-top">Top controls</div>
+      <div class="safe-zone-preview-content">Your workspace</div>
+      <div class="safe-zone-preview-bottom">Bottom controls</div>
+    </div>
+    <div class="safe-zone-controls">
+      <label for="safeZoneTop">Top spacing <output id="safeZoneTopValue">0 px</output></label>
+      <input id="safeZoneTop" type="range" min="0" max="48" step="2" value="0">
+      <label for="safeZoneBottom">Bottom spacing <output id="safeZoneBottomValue">0 px</output></label>
+      <input id="safeZoneBottom" type="range" min="0" max="64" step="2" value="0">
+      <label for="safeZoneSides">Side spacing <output id="safeZoneSidesValue">0 px</output></label>
+      <input id="safeZoneSides" type="range" min="0" max="32" step="2" value="0">
+    </div>
+    <p class="muted">System safe areas are added automatically. These controls add extra space only when you need it.</p>
+    <div class="button-row safe-zone-actions">
+      <button type="button" onclick="saveSafeZoneSetup()">Save Safe Zone</button>
+      <button type="button" class="secondary" onclick="useRecommendedSafeZone()">Use recommended</button>
+    </div>
+  </section>
+</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="docs/app/auth-config.js"></script><script src="docs/app/auth-client.js"></script><script src="script.js"></script>
 </body>
