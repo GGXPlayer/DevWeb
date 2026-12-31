@@ -11,6 +11,7 @@ on:
       - 'android-app.js'
       - 'capacitor.config.json'
       - 'scripts/prepare-android.js'
+      - 'scripts/configure-android-oauth.js'
       - 'package.json'
       - '.github/workflows/android.yml'
   push:
@@ -23,6 +24,7 @@ on:
       - 'android-app.js'
       - 'capacitor.config.json'
       - 'scripts/prepare-android.js'
+      - 'scripts/configure-android-oauth.js'
       - 'package.json'
       - '.github/workflows/android.yml'
 permissions:
