@@ -1,6 +1,6 @@
 {
   "name": "dev-web",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "description": "Dev Web desktop and Android development workspace",
   "main": "main.js",
   "scripts": {
