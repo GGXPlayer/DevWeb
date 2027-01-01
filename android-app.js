@@ -44,10 +44,11 @@
       const release = await response.json();
       const apk = (release.assets || []).find(asset => asset.name === "DevWeb-Android.apk" && asset.browser_download_url);
       if (!apk) throw new Error("The latest Android release does not contain its APK yet.");
-      latestRelease = { version: (release.name || "").match(/v?\d+\.\d+\.\d+/)?.[0] || release.tag_name, url: apk.browser_download_url };
+      const isPreview = /preview/i.test(String(release.name || "") + " " + String(release.tag_name || ""));
+      latestRelease = { version: (release.name || "").match(/v?\d+\.\d+\.\d+/)?.[0] || release.tag_name, url: apk.browser_download_url, isPreview };
       const current = installedVersion();
       if (compareVersions(latestRelease.version, current) > 0) {
-        updateStatus("Update available: " + latestRelease.version + " (installed: " + current + "). Download the APK, then approve installation in Android.");
+        updateStatus("Update available: " + latestRelease.version + " (installed: " + current + "). Download the APK, then approve installation in Android." + (latestRelease.isPreview ? " This is a preview build; Android may require the existing app to be removed first if its signing certificate differs." : ""));
         showDownload(true);
       } else {
         updateStatus("DevWeb is up to date (version " + current + ").");

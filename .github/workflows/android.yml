@@ -12,6 +12,7 @@ on:
       - 'capacitor.config.json'
       - 'scripts/prepare-android.js'
       - 'scripts/configure-android-oauth.js'
+      - 'scripts/configure-android-version.js'
       - 'docs/app/auth-client.js'
       - 'scripts/configure-android-icon.js'
       - 'build/devweb-android-icon.svg'
@@ -60,6 +61,8 @@ jobs:
         run: npx cap add android
       - name: Configure DevWeb launcher icon
         run: node scripts/configure-android-icon.js
+      - name: Configure Android version
+        run: node scripts/configure-android-version.js
       - name: Configure Android OAuth deep link
         run: node scripts/configure-android-oauth.js
       - name: Sync Android project
