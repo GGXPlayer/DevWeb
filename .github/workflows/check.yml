@@ -20,3 +20,7 @@ jobs:
       - run: node --check docs/app/auth-client.js
       - run: node --check docs/app/auth-config.js
       - run: node --check docs/app/sw.js
+      - run: node --check android-app.js
+      - run: node --check scripts/prepare-android.js
+      - run: node --check scripts/configure-android-oauth.js
+      - run: node --check scripts/configure-android-icon.js
